@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset checking</title>
+<script src="./vendor/react.production.min.js"></script>
+<script src="./vendor/react-dom.production.min.js"></script>
+<script src="./vendor/jsQR.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Asset checking">
+  <script>
+    /* PWA — ใส่ตอนรันไทม์ เพื่อให้ path เป็นแบบ relative จริง (ตัวแพ็กไฟล์จะไม่แปลงเป็น blob:) */
+    (function () {
+      try {
+        document.title = 'Asset checking';
+        var add = function (tag, attrs) {
+          var sel = tag;   // เทียบทุก attribute รวมกัน เพื่อไม่ให้ข้ามไอคอนคนละขนาด
+          for (var k in attrs) sel += '[' + k + '="' + attrs[k] + '"]';
+          if (document.head.querySelector(sel)) return;
+          var el = document.createElement(tag);
+          for (var a in attrs) el.setAttribute(a, attrs[a]);
+          document.head.appendChild(el);
+        };
+        if (!document.head.querySelector('link[rel="manifest"]')) add('link', { rel: 'manifest', href: 'manifest.json' });
+        /* ไอคอน — ต้องใส่ตอนรันไทม์ด้วย ไม่งั้นตัวแพ็กไฟล์จะแปลงเป็น blob: ทำให้ iOS ดึงไอคอนไม่ได้ */
+        add('link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: 'icons/favicon-32.png' });
+        add('link', { rel: 'icon', type: 'image/png', sizes: '16x16', href: 'icons/favicon-16.png' });
+        add('link', { rel: 'apple-touch-icon', sizes: '180x180', href: 'icons/apple-touch-icon.png' });
+        add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
+        if (!document.head.querySelector('meta[name="theme-color"]')) add('meta', { name: 'theme-color', content: '#0f766e' });
+        if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('sw.js').then(function (reg) {
+              reg.addEventListener('updatefound', function () {
+                var nw = reg.installing;
+                if (nw) nw.addEventListener('statechange', function () {
+                  if (nw.state === 'installed' && navigator.serviceWorker.controller) nw.postMessage('skipWaiting');
+                });
+              });
+            }).catch(function () {});
+            var done = false;
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+              if (!done) { done = true; location.reload(); }
+            });
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; background: #e4e9ee; color: #16232b; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+    input, select, button, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    input:focus, select:focus { outline: none; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #c3cad6; border-radius: 8px; }
+    @keyframes scanline { 0% { top: 6%; } 50% { top: 88%; } 100% { top: 6%; } }
+    @keyframes pop { 0% { transform: translateY(18px) scale(.98); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+    @keyframes sheetUp { 0% { transform: translateY(100%); } 100% { transform: translateY(0); } }
+    @keyframes fade { 0% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes riseIn { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseRing { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+    /* ซ่อนแถบ error overlay ของตัวแพ็กไฟล์ (bundle) ไม่ให้บังปุ่มบันทึก */
+    #__bundler_err, #__bundler_loading { display: none !important; }
+  </style>
+</helmet>
+
+<template id="__bundler_thumbnail">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="20" fill="#0f766e"/>
+    <g fill="none" stroke="#c9ff5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 38V32a4 4 0 0 1 4-4h6M68 38V32a4 4 0 0 0-4-4h-6M32 62v6a4 4 0 0 0 4 4h6M68 62v6a4 4 0 0 1-4 4h-6"/>
+      <path d="M30 50h40" stroke="#ffffff"/>
+    </g>
+  </svg>
+</template>
+<div style="min-height: 100vh; display: flex; justify-content: center; background: radial-gradient(1200px 600px at 50% -10%, #f0f4f6, #dfe6ec 70%);">
+  <div style="width: 100%; max-width: 640px; min-height: 100vh; background: #f1f4f7; position: relative; display: flex; flex-direction: column; box-shadow: 0 0 0 1px rgba(15,28,34,.05), 0 24px 70px rgba(15,28,34,.13);">
+
+    <!-- ===== Header ===== -->
+    <header style="position: sticky; top: 0; z-index: 30; background: linear-gradient(135deg, #0f766e 0%, #0b5e57 100%); padding: 15px 18px 17px; border-radius: 0 0 20px 20px; box-shadow: 0 6px 22px rgba(11,94,87,.22);">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="width: 42px; height: 42px; border-radius: 13px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.24); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8V5.5A1.5 1.5 0 0 1 4.5 4H8M21 8V5.5A1.5 1.5 0 0 0 19.5 4H16M3 16v2.5A1.5 1.5 0 0 0 4.5 20H8M21 16v2.5A1.5 1.5 0 0 1 19.5 20H16"></path>
+            <path d="M4 12h16" stroke="#c9ff5e" stroke-width="2.4"></path>
+          </svg>
+        </div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="font-size: 16.5px; font-weight: 700; line-height: 1.15; color: #fff; letter-spacing: -.2px;">Asset checking</div>
+          <div style="font-size: 11.5px; color: rgba(255,255,255,.7); font-weight: 500; margin-top: 1px;">{{ headerSub }}</div>
+        </div>
+        <button onClick="{{ onSyncNow }}" title="ซิงค์ข้อมูลตอนนี้" style="display: flex; align-items: center; gap: 6px; background: {{ syncChipBg }}; color: {{ syncChipColor }}; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; flex-shrink: 0; white-space: nowrap;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: {{ syncDotColor }}; display: inline-block;"></span>
+          {{ syncChipLabel }}
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== Body ===== -->
+    <main style="flex: 1; position: relative; overflow: hidden;">
+
+      <!-- Loading -->
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #6b7688;">
+          <div style="width: 34px; height: 34px; border: 3px solid #d7dfe4; border-top-color: #0f766e; border-radius: 50%; animation: spin .8s linear infinite;"></div>
+          <div style="font-size: 13px; font-weight: 500;">{{ loadingLabel }}</div>
+        </div>
+      </sc-if>
+
+      <!-- ===================== LOGIN ===================== -->
+      <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 28px 18px 60px;">
+        <form onSubmit="{{ onLogin }}" style="background: #fff; border-radius: 20px; padding: 22px 20px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 8px 26px rgba(15,28,34,.07);">
+          <div style="font-size: 18px; font-weight: 700; color: #16232b;">เข้าใช้งาน</div>
+          <div style="font-size: 13px; color: #5c6c76; margin-top: 4px; line-height: 1.55;">{{ loginHint }}</div>
+          <label style="display: block; margin-top: 18px;">
+            <span style="font-size: 13px; color: #55666f; font-weight: 600;">ชื่อผู้ตรวจ</span>
+            <input name="checker" value="{{ loginName }}" onChange="{{ onLoginName }}" autocomplete="name" maxlength="60" style="width: 100%; margin-top: 6px; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 16px; background: #f7f9fb; color: #16232b;">
+          </label>
+          <label style="display: block; margin-top: 14px;">
+            <span style="font-size: 13px; color: #55666f; font-weight: 600;">PIN ของทีม</span>
+            <input name="pin" type="password" value="{{ loginPin }}" onChange="{{ onLoginPin }}" autocomplete="off" maxlength="72" class="mono" style="width: 100%; margin-top: 6px; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 16px; background: #f7f9fb; color: #16232b;">
+          </label>
+          <sc-if value="{{ hasLoginErr }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="margin-top: 13px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; line-height: 1.5; background: #fee2e2; color: #a93226;">{{ loginErr }}</div>
+          </sc-if>
+          <button type="submit" style="width: 100%; margin-top: 18px; padding: 15px; border-radius: 14px; background: #0f766e; opacity: {{ loginOpacity }}; color: #fff; font-weight: 700; font-size: 15px;">{{ loginBtn }}</button>
+        </form>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+      <div style="padding: 15px 15px 104px;">
+
+        <!-- ===================== SCAN VIEW ===================== -->
+        <sc-if value="{{ isScan }}" hint-placeholder-val="{{ true }}">
+        <div>
+          <!-- camera frame -->
+          <div style="position: relative; width: 100%; aspect-ratio: 4/3; max-height: 380px; border-radius: 22px; overflow: hidden; background: #08161a; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 26px rgba(15,28,34,.16);">
+            <video ref="{{ videoRef }}" playsinline muted style="width: 100%; height: 100%; object-fit: cover; display: {{ videoDisplay }};"></video>
+            <canvas ref="{{ canvasRef }}" style="display: none;"></canvas>
+
+            <sc-if value="{{ cameraOff }}" hint-placeholder-val="{{ true }}">
+              <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; color: #8ba0a8; padding: 26px; text-align: center;">
+                <div style="width: 62px; height: 62px; border-radius: 20px; background: rgba(201,255,94,.1); border: 1px solid rgba(201,255,94,.22); display: flex; align-items: center; justify-content: center;">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#c9ff5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"></rect><circle cx="12" cy="13" r="4"></circle><path d="M8 6l1.5-2.5h5L16 6"></path></svg>
+                </div>
+                <div style="font-size: 13px; line-height: 1.6; color: #9fb3ba;">กดเปิดกล้องเพื่อเริ่มสแกน QR Code<br>บนสติกเกอร์ครุภัณฑ์</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ cameraOn }}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; inset: 0; pointer-events: none;">
+                <div style="position: absolute; inset: 14% 20%; border-radius: 18px; box-shadow: 0 0 0 3000px rgba(8,22,26,.42);"></div>
+                <div style="position: absolute; left: 20%; top: 14%; width: 32px; height: 32px; border-top: 3.5px solid #c9ff5e; border-left: 3.5px solid #c9ff5e; border-top-left-radius: 14px; animation: pulseRing 1.8s ease-in-out infinite;"></div>
+                <div style="position: absolute; right: 20%; top: 14%; width: 32px; height: 32px; border-top: 3.5px solid #c9ff5e; border-right: 3.5px solid #c9ff5e; border-top-right-radius: 14px; animation: pulseRing 1.8s ease-in-out infinite;"></div>
+                <div style="position: absolute; left: 20%; bottom: 14%; width: 32px; height: 32px; border-bottom: 3.5px solid #c9ff5e; border-left: 3.5px solid #c9ff5e; border-bottom-left-radius: 14px; animation: pulseRing 1.8s ease-in-out infinite;"></div>
+                <div style="position: absolute; right: 20%; bottom: 14%; width: 32px; height: 32px; border-bottom: 3.5px solid #c9ff5e; border-right: 3.5px solid #c9ff5e; border-bottom-right-radius: 14px; animation: pulseRing 1.8s ease-in-out infinite;"></div>
+                <div style="position: absolute; left: 22%; right: 22%; height: 2.5px; border-radius: 999px; background: linear-gradient(90deg, transparent, #c9ff5e, transparent); box-shadow: 0 0 14px rgba(201,255,94,.7); animation: scanline 2.2s ease-in-out infinite;"></div>
+                <div style="position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.82);">เล็ง QR ในกรอบ — เจอแล้วระบบจะเด้งข้อมูลอัตโนมัติ</div>
+              </div>
+            </sc-if>
+          </div>
+
+          <!-- camera controls -->
+          <div style="display: flex; gap: 9px; margin-top: 12px; align-items: stretch;">
+            <button onClick="{{ onToggleCamera }}" style="flex: 1; padding: 15px; border-radius: 15px; font-size: 14.5px; font-weight: 700; color: #fff; background: {{ camBtnBg }}; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 4px 14px {{ camBtnShadow }}; white-space: nowrap;">
+              <span dangerouslySetInnerHTML="{{ camBtnIcon }}" style="display: flex;"></span>
+              {{ camBtnLabel }}
+            </button>
+            <button onClick="{{ onToggleContinuous }}" title="สแกนต่อเนื่องหลายชิ้น — เปิดอยู่จะไม่ปิดกล้องหลังสแกน" style="flex-shrink: 0; padding: 11px 14px; border-radius: 15px; background: {{ contBg }}; border: 1.5px solid {{ contBorder }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;">
+              <span style="width: 34px; height: 19px; border-radius: 999px; background: {{ contTrackBg }}; position: relative; display: block; transition: background .2s;">
+                <span style="position: absolute; top: 2px; left: {{ contKnobX }}; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s;"></span>
+              </span>
+              <span style="font-size: 10.5px; font-weight: 700; color: {{ contColor }};">ต่อเนื่อง</span>
+            </button>
+          </div>
+
+          <!-- manual entry -->
+          <div style="margin-top: 12px; background: #fff; border-radius: 17px; padding: 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 16px rgba(15,28,34,.05);">
+            <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 9px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"><path d="M4 7v10M8 7v10M12 7v10M16 7v10M20 7v10"/></svg>
+              <div style="font-size: 12px; font-weight: 700; color: #55666f; white-space: nowrap;">หรือยิงบาร์โค้ด / พิมพ์รหัสเอง</div>
+            </div>
+            <form onSubmit="{{ onManualSubmit }}" style="display: flex; gap: 8px;">
+              <input ref="{{ manualRef }}" value="{{ manualCode }}" onChange="{{ onManualChange }}" placeholder="เช่น 25-8090140001-0006" class="mono" style="flex: 1; min-width: 0; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 14px; background: #f7f9fb; color: #16232b;">
+              <button type="submit" style="padding: 0 20px; border-radius: 13px; background: #0f766e; color: #fff; font-weight: 700; font-size: 14px;">ค้นหา</button>
+            </form>
+          </div>
+
+          <!-- recent scans -->
+          <div style="margin-top: 20px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="font-size: 13px; font-weight: 700; color: #2b3b44;">ประวัติการสแกนล่าสุด</div>
+            <sc-if value="{{ hasRecent }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onClearRecent }}" style="font-size: 12px; color: #93a3ae; font-weight: 600;">ล้าง</button></sc-if>
+          </div>
+          <sc-if value="{{ hasRecent }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top: 9px; display: flex; flex-direction: column; gap: 8px;">
+              <sc-for list="{{ recentScans }}" as="r" hint-placeholder-count="2">
+                <button onClick="{{ r.onOpen }}" style="text-align: left; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04); animation: riseIn .25s ease;">
+                  <span style="width: 34px; height: 34px; border-radius: 11px; background: {{ r.dotBg }}; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <span style="width: 9px; height: 9px; border-radius: 50%; background: {{ r.dotColor }};"></span>
+                  </span>
+                  <span style="flex: 1; min-width: 0;">
+                    <span class="mono" style="display: block; font-size: 13px; font-weight: 600; color: #16232b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.code }}</span>
+                    <span style="display: block; font-size: 11.5px; color: #8695a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;">{{ r.label }}</span>
+                  </span>
+                  <span style="font-size: 11px; color: #a9b6bf; flex-shrink: 0; font-weight: 600;">{{ r.time }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noRecent }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top: 9px; padding: 26px; text-align: center; color: #a9b6bf; font-size: 12.5px; background: #fff; border-radius: 15px; box-shadow: inset 0 0 0 1.5px #e6ebef;">ยังไม่มีรายการที่สแกน</div>
+          </sc-if>
+        </div>
+        </sc-if>
+
+        <!-- ===================== LIST VIEW ===================== -->
+        <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position: relative;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#93a3ae" stroke-width="2.2" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+            <input value="{{ searchTerm }}" onChange="{{ onSearchChange }}" placeholder="ค้นหารหัส หรือชื่อทรัพย์สิน" style="width: 100%; padding: 14px 14px 14px 40px; border-radius: 15px; border: none; font-size: 14px; background: #fff; color: #16232b; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+          </div>
+
+          <div style="display: flex; gap: 7px; margin-top: 11px; overflow-x: auto; padding-bottom: 3px;">
+            <sc-for list="{{ statusFilters }}" as="f" hint-placeholder-count="4">
+              <button onClick="{{ f.onClick }}" style="white-space: nowrap; padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: {{ f.bg }}; color: {{ f.color }}; box-shadow: inset 0 0 0 1.5px {{ f.border }};">{{ f.label }}</button>
+            </sc-for>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <select value="{{ filterFloor }}" onChange="{{ onFloorFilterChange }}" style="width: 100%; padding: 12px 13px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 13.5px; background: #fff; color: #2b3b44; font-weight: 500;">
+              <option value="">ทุกชั้น (ที่ตั้งเดิม)</option>
+              <sc-for list="{{ floorFilterOpts }}" as="fl" hint-placeholder-count="0"><option value="{{ fl }}">{{ fl }}</option></sc-for>
+            </select>
+          </div>
+
+          <div style="margin-top: 12px; font-size: 12px; color: #8695a0; font-weight: 600;">พบ {{ listCountLabel }} รายการ</div>
+
+          <div style="margin-top: 9px; display: flex; flex-direction: column; gap: 8px;">
+            <sc-for list="{{ visibleList }}" as="it" hint-placeholder-count="6">
+              <button onClick="{{ it.onOpen }}" style="text-align: left; display: flex; align-items: center; gap: 11px; background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+                <span style="width: 3px; align-self: stretch; border-radius: 999px; background: {{ it.badgeColor }}; flex-shrink: 0;"></span>
+                <span style="flex: 1; min-width: 0;">
+                  <span class="mono" style="display: block; font-size: 13px; font-weight: 600; color: #16232b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ it.code }}</span>
+                  <span style="display: block; font-size: 12px; color: #5c6c76; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ it.name }}</span>
+                  <span style="display: block; font-size: 11px; color: #a2b0b9; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ it.srcLabel }}</span>
+                </span>
+                <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: {{ it.badgeBg }}; color: {{ it.badgeColor }};">{{ it.badge }}</span>
+              </button>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ canLoadMore }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ onLoadMore }}" style="width: 100%; margin-top: 12px; padding: 13px; border-radius: 13px; background: #fff; font-weight: 700; font-size: 13.5px; color: #0f766e; box-shadow: inset 0 0 0 1.5px #cfe3e0;">โหลดเพิ่ม</button>
+          </sc-if>
+          <sc-if value="{{ listEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top: 14px; padding: 30px; text-align: center; color: #a9b6bf; font-size: 13px; background: #fff; border-radius: 15px; box-shadow: inset 0 0 0 1.5px #e6ebef;">ไม่พบรายการที่ตรงกับเงื่อนไข</div>
+          </sc-if>
+        </div>
+        </sc-if>
+
+        <!-- ===================== PROGRESS VIEW ===================== -->
+        <sc-if value="{{ isProgress }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="background: linear-gradient(135deg, #0f766e, #0b5e57); border-radius: 20px; padding: 21px; color: #fff; box-shadow: 0 8px 26px rgba(11,94,87,.22);">
+            <div style="font-size: 12.5px; opacity: .8; font-weight: 600; letter-spacing: .2px;">ความคืบหน้าการตรวจนับ</div>
+            <div style="display: flex; align-items: baseline; gap: 9px; margin-top: 5px;">
+              <span style="font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -1px;" class="mono">{{ pct }}%</span>
+              <span style="font-size: 13.5px; opacity: .88;">ตรวจแล้ว {{ checkedLabel }} / {{ totalLabel }}</span>
+            </div>
+            <div style="margin-top: 15px; height: 11px; background: rgba(255,255,255,.2); border-radius: 999px; overflow: hidden;">
+              <div style="height: 100%; width: {{ pct }}%; background: #c9ff5e; border-radius: 999px; transition: width .5s; box-shadow: 0 0 12px rgba(201,255,94,.5);"></div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;">
+            <sc-for list="{{ statCards }}" as="s" hint-placeholder-count="4">
+              <div style="background: #fff; border-radius: 15px; padding: 14px 15px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+                <div style="display: flex; align-items: center; gap: 7px;">
+                  <span style="width: 9px; height: 9px; border-radius: 3px; background: {{ s.color }};"></span>
+                  <span style="font-size: 12px; color: #5c6c76; font-weight: 600; white-space: nowrap;">{{ s.label }}</span>
+                </div>
+                <div class="mono" style="font-size: 27px; font-weight: 700; margin-top: 5px; color: #16232b; letter-spacing: -.5px;">{{ s.count }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="margin-top: 20px; display: flex; align-items: center; gap: 8px;">
+            <span style="width: 3px; height: 15px; border-radius: 999px; background: #0f766e;"></span>
+            <div style="font-size: 13px; font-weight: 700; color: #2b3b44;">ความคืบหน้าตามชั้น (ที่ตั้งเดิม)</div>
+          </div>
+          <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 9px;">
+            <sc-for list="{{ floorProgress }}" as="f" hint-placeholder-count="5">
+              <div style="background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+                  <span style="font-size: 13px; font-weight: 600; color: #223038;">{{ f.floor }}</span>
+                  <span class="mono" style="font-size: 12px; color: #8695a0; white-space: nowrap;">{{ f.checked }}/{{ f.total }} · {{ f.pct }}%</span>
+                </div>
+                <div style="height: 8px; background: #eef1f4; border-radius: 999px; overflow: hidden;">
+                  <div style="height: 100%; width: {{ f.pct }}%; background: {{ f.barColor }}; border-radius: 999px; transition: width .4s;"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="margin-top: 20px; display: flex; align-items: center; gap: 8px;">
+            <span style="width: 3px; height: 15px; border-radius: 999px; background: #7c4ddb;"></span>
+            <div style="font-size: 13px; font-weight: 700; color: #2b3b44;">ความคืบหน้าตามประเภทงาน</div>
+          </div>
+          <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 9px;">
+            <sc-for list="{{ workProgress }}" as="w" hint-placeholder-count="3">
+              <div style="background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px;">
+                  <span style="font-size: 13px; font-weight: 600; color: #223038; line-height: 1.35;">{{ w.work }}</span>
+                  <span class="mono" style="font-size: 12px; color: #8695a0; white-space: nowrap;">{{ w.checked }}/{{ w.total }} · {{ w.pct }}%</span>
+                </div>
+                <div style="height: 8px; background: #eef1f4; border-radius: 999px; overflow: hidden;">
+                  <div style="height: 100%; width: {{ w.pct }}%; background: {{ w.barColor }}; border-radius: 999px; transition: width .4s;"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        </sc-if>
+        <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="background: #fff; border-radius: 17px; padding: 17px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+            <div style="font-size: 14px; font-weight: 700; color: #223038;">ผู้ตรวจ</div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: 9px;">
+              <div style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: #16232b; overflow-wrap: anywhere;">{{ checkerName }}</div>
+              <button onClick="{{ onLogout }}" style="padding: 10px 14px; border-radius: 11px; background: #eef1f4; color: #3d4f58; font-weight: 700; font-size: 13px; white-space: nowrap;">เปลี่ยนผู้ตรวจ</button>
+            </div>
+          </div>
+
+          <div style="background: #fff; border-radius: 17px; padding: 17px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05); margin-top: 12px;">
+            <div style="font-size: 14px; font-weight: 700; color: #223038;">การซิงค์</div>
+            <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px;"><span style="color: #5c6c76;">สถานะ</span><span style="font-weight: 600; text-align: right;">{{ connLabel }}</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px;"><span style="color: #5c6c76;">ซิงค์ล่าสุด</span><span style="font-weight: 600; text-align: right;">{{ lastSyncLabel }}</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px;"><span style="color: #5c6c76;">รอส่งขึ้นระบบ</span><span style="font-weight: 600; text-align: right;">{{ pendingLabel }}</span></div>
+            <button onClick="{{ onSyncNow }}" style="width: 100%; margin-top: 13px; padding: 12px; border-radius: 12px; background: #0f766e; color: #fff; font-weight: 700; font-size: 13.5px;">ซิงค์ตอนนี้</button>
+          </div>
+
+          <div style="background: #fff; border-radius: 17px; padding: 17px; margin-top: 12px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+            <div style="font-size: 14px; font-weight: 700; color: #223038;">สำรอง / ส่งออกข้อมูล</div>
+            <div style="font-size: 12px; color: #5c6c76; margin-top: 3px; line-height: 1.55;">ดาวน์โหลดผลการตรวจของทุกคนเป็นไฟล์ CSV เปิดใน Excel ได้</div>
+            <button onClick="{{ onExport }}" style="width: 100%; margin-top: 11px; padding: 11px; border-radius: 11px; background: #1a2230; color: #fff; font-weight: 600; font-size: 13.5px;">ส่งออก CSV ({{ checkedLabel }} รายการที่ตรวจ)</button>
+          </div>
+
+          <div style="background: #fff; border-radius: 17px; padding: 17px; margin-top: 12px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+            <div style="font-size: 14px; font-weight: 700; color: #223038;">รูปภาพครุภัณฑ์</div>
+            <div style="font-size: 12px; color: #8695a0; margin-top: 3px; line-height: 1.55;">แอปดึง “รหัสกลุ่ม” จากต้นชื่อทรัพย์สิน (เช่น PCH-14, TP-04B) แล้วเปิดรูปจาก [โฟลเดอร์]/[รหัสกลุ่ม].jpg อัตโนมัติ — วางรูปไว้ในโฟลเดอร์ images/ ของเว็บ ปกติไม่ต้องแก้ค่านี้</div>
+            <input value="{{ imgBase }}" onChange="{{ onImgBaseChange }}" placeholder="images/" class="mono" style="width: 100%; margin-top: 11px; padding: 11px 13px; border-radius: 11px; border: 1.5px solid #dde3ec; font-size: 12px; background: #f8fafc;">
+          </div>
+
+          <div style="background: #fff; border-radius: 17px; padding: 17px; margin-top: 12px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+            <div style="font-size: 14px; font-weight: 700; color: #223038;">ฐานข้อมูล</div>
+            <div style="display: flex; justify-content: space-between; margin-top: 9px; font-size: 13px;"><span style="color: #6b7688;">ครุภัณฑ์ทั้งหมด</span><span class="mono" style="font-weight: 600;">{{ totalLabel }}</span></div>
+            <div style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px;"><span style="color: #6b7688;">ตรวจแล้ว</span><span class="mono" style="font-weight: 600;">{{ checkedLabel }}</span></div>
+            <button onClick="{{ onResetLocal }}" style="width: 100%; margin-top: 13px; padding: 10px; border-radius: 11px; background: #fff; border: 1.5px solid #f0d0d0; color: #c0392b; font-weight: 600; font-size: 13px;">โหลดฐานข้อมูลใหม่ทั้งหมด</button>
+          </div>
+        </div>
+        </sc-if>
+
+      </div>
+      </sc-if>
+    </main>
+
+    <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+    <!-- ===== Bottom Nav ===== -->
+    <nav style="position: sticky; bottom: 0; z-index: 30; background: rgba(255,255,255,.93); backdrop-filter: blur(14px); box-shadow: 0 -1px 0 #e2e8ec, 0 -8px 24px rgba(15,28,34,.05); display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));">
+      <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="4">
+        <button onClick="{{ n.onClick }}" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 6px; color: {{ n.color }}; background: {{ n.bg }}; border-radius: 13px; transition: background .18s;">
+          <span style="position: relative; display: flex;" dangerouslySetInnerHTML="{{ n.icon }}"></span>
+          <span style="font-size: 10.5px; font-weight: 700;">{{ n.label }}</span>
+        </button>
+      </sc-for>
+    </nav>
+    </sc-if>
+
+    <!-- ===== Detail Bottom Sheet ===== -->
+    <sc-if value="{{ hasCurrent }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ onCloseDetail }}" style="position: fixed; inset: 0; z-index: 50; background: rgba(13,20,33,.45); display: flex; align-items: flex-end; justify-content: center; animation: fade .2s;">
+        <div onClick="{{ stopProp }}" style="width: 100%; max-width: 640px; max-height: 93vh; overflow-y: auto; background: #f1f4f7; border-radius: 26px 26px 0 0; animation: sheetUp .3s cubic-bezier(.2,.8,.2,1);">
+          <div style="position: sticky; top: 0; background: #f1f4f7; padding: 12px 18px 10px; z-index: 2;">
+            <div style="width: 42px; height: 5px; border-radius: 999px; background: #cdd7dd; margin: 0 auto 13px;"></div>
+            <div style="display: flex; align-items: flex-start; gap: 11px;">
+              <div style="flex: 1; min-width: 0;">
+                <div class="mono" style="font-size: 17px; font-weight: 700; color: #0b1c22; word-break: break-all; letter-spacing: -.2px;">{{ cur.code }}</div>
+                <div style="font-size: 13.5px; color: #55666f; margin-top: 3px; line-height: 1.4;">{{ cur.name }}</div>
+              </div>
+              <button onClick="{{ onCloseDetail }}" style="flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: #e4eaee; color: #55666f; font-size: 19px; display: flex; align-items: center; justify-content: center;">×</button>
+            </div>
+            <sc-if value="{{ curAlreadyChecked }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; background: {{ curPrevBg }}; color: {{ curPrevColor }}; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.86l-8.5 14.7A1.5 1.5 0 0 0 3.1 21h17.8a1.5 1.5 0 0 0 1.3-2.44l-8.5-14.7a1.5 1.5 0 0 0-2.6 0z"></path></svg>
+                เคยตรวจแล้ว: {{ curPrevStatus }} — บันทึกใหม่จะเขียนทับ
+              </div>
+            </sc-if>
+          </div>
+
+          <div style="padding: 4px 18px 0;">
+            <!-- asset photo -->
+            <sc-if value="{{ imgTry }}" hint-placeholder-val="{{ false }}">
+              <div style="position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #11161f; margin-bottom: 10px; display: {{ imgBoxDisplay }};">
+                {{ imgEl }}
+                <span style="position: absolute; left: 8px; bottom: 8px; background: rgba(13,20,33,.72); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px;">รูปกลุ่ม {{ imgCodeLabel }}</span>
+              </div>
+            </sc-if>
+            <!-- detail fields -->
+            <div style="background: #fff; border-radius: 16px; padding: 4px 15px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+              <sc-for list="{{ detailFields }}" as="d" hint-placeholder-count="4">
+                <div style="display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid {{ d.border }};">
+                  <span style="flex-shrink: 0; width: 94px; font-size: 12.5px; color: #90a0aa; font-weight: 600;">{{ d.label }}</span>
+                  <span style="flex: 1; font-size: 13.5px; color: #223038; font-weight: 500; word-break: break-word; line-height: 1.45;">{{ d.value }}</span>
+                </div>
+              </sc-for>
+            </div>
+
+            <!-- status buttons -->
+            <div style="margin-top: 18px; display: flex; align-items: center; gap: 8px;">
+              <span style="width: 3px; height: 15px; border-radius: 999px; background: #0f766e;"></span>
+              <div style="font-size: 13px; font-weight: 700; color: #2b3b44;">อัปเดตสถานะสติกเกอร์</div>
+            </div>
+            <div style="margin-top: 9px; display: flex; flex-direction: column; gap: 8px;">
+              <sc-for list="{{ statusOptions }}" as="o" hint-placeholder-count="3">
+                <button onClick="{{ o.onClick }}" style="display: flex; align-items: center; gap: 12px; padding: 15px 15px; border-radius: 15px; background: {{ o.bg }}; box-shadow: inset 0 0 0 2px {{ o.border }}; text-align: left;">
+                  <span style="width: 23px; height: 23px; border-radius: 50%; box-shadow: inset 0 0 0 2px {{ o.dot }}; background: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                    <span style="width: 11px; height: 11px; border-radius: 50%; background: {{ o.innerDot }};"></span>
+                  </span>
+                  <span style="font-size: 14.5px; font-weight: 700; color: {{ o.textColor }};">{{ o.label }}</span>
+                </button>
+              </sc-for>
+            </div>
+
+            <!-- location -->
+            <div style="margin-top: 18px; display: flex; align-items: center; gap: 8px;">
+              <span style="width: 3px; height: 15px; border-radius: 999px; background: #0f766e;"></span>
+              <div style="font-size: 13px; font-weight: 700; color: #2b3b44;">อัปเดตที่ตั้ง</div>
+            </div>
+            <div style="margin-top: 9px; background: #fff; border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+              <label style="display: block;">
+                <span style="font-size: 12px; color: #8695a0; font-weight: 600;">ชั้น</span>
+                <input value="{{ draftFloor }}" onChange="{{ onDraftFloor }}" list="dl-floors" placeholder="เลือกหรือพิมพ์" style="width: 100%; margin-top: 5px; padding: 12px 13px; border-radius: 12px; border: 1.5px solid #dde4ea; font-size: 14px; background: #f7f9fb; color: #16232b;">
+              </label>
+              <label style="display: block;">
+                <span style="font-size: 12px; color: #8695a0; font-weight: 600;">แผนก</span>
+                <input value="{{ draftDept }}" onChange="{{ onDraftDept }}" list="dl-depts" placeholder="เลือกหรือพิมพ์" style="width: 100%; margin-top: 5px; padding: 12px 13px; border-radius: 12px; border: 1.5px solid #dde4ea; font-size: 14px; background: #f7f9fb; color: #16232b;">
+              </label>
+              <label style="display: block;">
+                <span style="font-size: 12px; color: #8695a0; font-weight: 600;">ห้อง</span>
+                <input value="{{ draftRoom }}" onChange="{{ onDraftRoom }}" list="dl-rooms" placeholder="เลือกหรือพิมพ์" style="width: 100%; margin-top: 5px; padding: 12px 13px; border-radius: 12px; border: 1.5px solid #dde4ea; font-size: 14px; background: #f7f9fb; color: #16232b;">
+              </label>
+            </div>
+
+            <div style="height: 16px;"></div>
+          </div>
+
+          <!-- save bar -->
+          <div style="position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(241,244,247,0), #f1f4f7 30%); padding: 16px 18px calc(17px + env(safe-area-inset-bottom));">
+            <button onClick="{{ onSaveCurrent }}" style="width: 100%; padding: 16px; border-radius: 16px; font-size: 15.5px; font-weight: 700; color: #fff; background: {{ saveBtnBg }}; opacity: {{ saveBtnOpacity }}; box-shadow: 0 6px 18px rgba(15,118,110,.28);">{{ saveBtnLabel }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- datalists -->
+    <datalist id="dl-floors"><sc-for list="{{ floorOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o }}"></option></sc-for></datalist>
+    <datalist id="dl-depts"><sc-for list="{{ deptOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o }}"></option></sc-for></datalist>
+    <datalist id="dl-rooms"><sc-for list="{{ roomOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o }}"></option></sc-for></datalist>
+
+    <!-- toast -->
+    <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+      <div style="position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 80; max-width: 92%; background: {{ toastBg }}; color: #fff; padding: 13px 19px; border-radius: 14px; font-size: 13.5px; font-weight: 600; box-shadow: 0 12px 34px rgba(11,28,34,.3); display: flex; align-items: center; gap: 10px; animation: pop .25s; line-height: 1.4;">
+        <span style="font-size: 15px; flex-shrink: 0;">{{ toastIcon }}</span>{{ toastMsg }}
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const STATUS = {
+  'ติดแล้ว พื้นผิวปกติ': { color: '#16a34a', bg: '#dcfce7', short: 'ปกติ' },
+  'ติดแล้ว พิ้นผิวโลหะ': { color: '#2563eb', bg: '#dbeafe', short: 'โลหะ' },
+  'ไม่พบ':              { color: '#dc2626', bg: '#fee2e2', short: 'ไม่พบ' },
+};
+const STATUS_ORDER = ['ติดแล้ว พื้นผิวปกติ', 'ติดแล้ว พิ้นผิวโลหะ', 'ไม่พบ'];
+// ===== การเชื่อมต่อ Supabase (anon key เป็นคีย์สาธารณะ ข้อมูลเปิดได้เมื่อมี PIN เท่านั้น) =====
+const SB_URL = 'https://rduvaovnnrifdgrfeumr.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkdXZhb3ZubnJpZmRncmZldW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDc4NDEsImV4cCI6MjA5NjU4Mzg0MX0.rJSn9XZC-_QCsUUI0wtoXwA-qLSzbPRoICUkS8Ar39o';
+const POLL_MS = 20000;            // ดึงผลของเครื่องอื่นทุก 20 วินาที (เฉพาะส่วนที่เปลี่ยน)
+const PULL_SIZE = 4000;
+const LS_PENDING = 'assetchecking.pending.v1';
+const LS_SESSION = 'assetchecking.session.v1';
+const LS_RECENT = 'assetchecking.recent.v1';
+const LS_IMGBASE = 'assetchecking.imgbase.v1';
+const IMG_EXTS = ['.jpg', '.png', '.jpeg'];
+const ROW = ['code', 'sortNo', 'name', 'note', 'origLoc', 'placeLoc', 'workType', 'srcFloor', 'srcDept', 'status', 'floor', 'dept', 'room', 'by', 'at'];
+const ERR = {
+  pin: 'PIN ไม่ถูกต้อง', name: 'กรอกชื่อผู้ตรวจอย่างน้อย 2 ตัวอักษร',
+  locked: 'ใส่ PIN ผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่',
+  pin_not_set: 'ยังไม่ได้ตั้ง PIN ในฐานข้อมูล ให้ผู้ดูแลรันไฟล์ 02_pin_and_key.sql',
+  setup: 'ยังไม่ได้ติดตั้งฐานข้อมูล ให้ผู้ดูแลรันไฟล์ 01_setup.sql ใน Supabase',
+  network: 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่',
+};
+
+async function rpc(fn, args) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), 20000);
+  try {
+    const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST', signal: ac.signal, cache: 'no-store',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data) return data;
+    return { ok: false, error: data && data.code === 'PGRST202' ? 'setup' : 'network' };
+  } catch (e) { return { ok: false, error: 'network' }; }
+  finally { clearTimeout(t); }
+}
+
+// ---- ฐานข้อมูลในเครื่อง (IndexedDB): เปิดแอปครั้งต่อไปแสดงข้อมูลได้ทันที ----
+const Local = {
+  db: null,
+  open() {
+    return this.db || (this.db = new Promise((ok, no) => {
+      const r = indexedDB.open('asset-checking', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('assets', { keyPath: 'k' }); r.result.createObjectStore('meta'); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    }));
+  },
+  async load() {
+    const db = await this.open();
+    const tx = db.transaction(['assets', 'meta']);
+    const get = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+    const [rows, cursor] = await Promise.all([get(tx.objectStore('assets').getAll()), get(tx.objectStore('meta').get('cursor'))]);
+    return { rows: rows.map(x => x.r), cursor: cursor || 0 };
+  },
+  async save(rows, cursor, wipe) {
+    const db = await this.open();
+    return new Promise((ok, no) => {
+      const tx = db.transaction(['assets', 'meta'], 'readwrite');
+      const st = tx.objectStore('assets');
+      if (wipe) st.clear();
+      for (const r of rows) st.put({ k: String(r[0]).trim().toUpperCase(), r });
+      tx.objectStore('meta').put(cursor, 'cursor');
+      tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error);
+    });
+  },
+};
+
+const ICONS = {
+  scan: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M20 7V5a1 1 0 0 0-1-1h-2M4 17v2a1 1 0 0 0 1 1h2M20 17v2a1 1 0 0 1-1 1h-2M3 12h18"/></svg>',
+  list: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  chart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="13" y="7" width="3" height="10"/></svg>',
+  gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+};
+
+class Component extends DCLogic {
+  videoRef = React.createRef();
+  canvasRef = React.createRef();
+  manualRef = React.createRef();
+
+  state = {
+    loading: true,
+    assets: [],
+    options: { floors: [], depts: [], rooms: [] },
+    session: null,       // { token, name }
+    pending: {},         // ผลที่ยังไม่ขึ้นระบบ by code
+    rev: 0,              // เปลี่ยนเมื่อข้อมูลครุภัณฑ์เปลี่ยน
+    online: true, lastSync: 0, loadCount: 0,
+    loginName: '', loginPin: '', loginErr: '', loginBusy: false,
+    view: 'scan',
+    cameraOn: false,
+    continuous: false,
+    manualCode: '',
+    recent: [],
+    current: null,       // asset object
+    draft: null,         // { status, floor, dept, room }
+    imgBase: 'images/',  // โฟลเดอร์รูป
+    imgUrl: '',          // URL รูปที่ยืนยันแล้วว่ามีจริง
+    imgStatus: 'idle',   // idle | loading | ok | none
+    searchTerm: '',
+    filterStatus: 'all',
+    filterFloor: '',
+    listLimit: 50,
+    syncing: false,
+    toast: null,
+  };
+
+  // ---------- lifecycle ----------
+  componentDidMount() {
+    const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+    const session = read(LS_SESSION, null);
+    let imgBase = 'images/';
+    try { imgBase = localStorage.getItem(LS_IMGBASE) || imgBase; } catch (e) {}
+    this.index = new Map(); this.indexStripped = new Map(); this.cursor = 0;
+    this._pending = read(LS_PENDING, {});
+    this.setState({ pending: this._pending, recent: read(LS_RECENT, []), imgBase, session, loginName: session ? session.name : '' });
+    fetch('data/options.json').then(r => r.json()).then(o => { this._baseOptions = o; this.refreshOptions(); }).catch(() => {});
+    this._onWake = () => { if (!document.hidden) this.sync(true); };
+    document.addEventListener('visibilitychange', this._onWake);
+    window.addEventListener('online', this._onWake);
+    this._poll = setInterval(this._onWake, POLL_MS);
+    this.boot(session);
+  }
+  componentWillUnmount() {
+    this.stopCamera(); clearInterval(this._poll);
+    document.removeEventListener('visibilitychange', this._onWake);
+    window.removeEventListener('online', this._onWake);
+  }
+  async boot(session) {
+    this._session = session;
+    if (!session || !session.token) { this.setState({ loading: false }); return; }
+    if (!this.index.size) {
+      try {
+        const c = await Local.load();
+        if (c.rows.length) { this.mergeRows(c.rows); this.cursor = c.cursor; this.setState({ loading: false }); this.focusSearch(); }
+      } catch (e) {}
+    }
+    if (!this.index.size) this.setState({ loading: true });
+    await this.sync(true);
+    this.setState({ loading: false });
+    this.focusSearch();
+  }
+  mergeRows(rows) {
+    for (const r of rows) {
+      const a = {};
+      ROW.forEach((k, i) => { a[k] = r[i] == null ? '' : r[i]; });
+      a._floor = this.normFloor(a.srcFloor);
+      a._find = (a.code + ' ' + a.name).toUpperCase();
+      this.index.set(this.norm(a.code), a);
+      const sk = this.stripKey(a.code);
+      if (sk) this.indexStripped.set(sk, a);
+    }
+    const assets = [...this.index.values()].sort((x, y) => x.sortNo - y.sortNo);
+    const upd = { assets, rev: this.state.rev + 1 };
+    const cur = this.state.current && this.index.get(this.norm(this.state.current.code));
+    if (cur && cur !== this.state.current) {       // เครื่องอื่นเพิ่งแก้รายการที่เปิดอยู่
+      upd.current = cur;
+      if (!this._draftTouched) upd.draft = this.draftFor(cur);
+    }
+    this.setState(upd);
+    this.refreshOptions();
+  }
+  refreshOptions() {
+    const b = this._baseOptions || { floors: [], depts: [], rooms: [] };
+    const depts = new Set(b.depts), rooms = new Set(b.rooms);
+    for (const a of this.index.values()) { const d = this.clean(a.dept), r = this.clean(a.room); if (d) depts.add(d); if (r) rooms.add(r); }
+    this.setState({ options: { floors: b.floors, depts: [...depts].sort(), rooms: [...rooms].sort() } });
+  }
+
+  // ---------- login ----------
+  async login() {
+    if (this.state.loginBusy) return;
+    const name = this.state.loginName.trim(), pin = this.state.loginPin;
+    if (name.length < 2) { this.setState({ loginErr: ERR.name }); return; }
+    if (!pin) { this.setState({ loginErr: 'กรอก PIN ของทีม' }); return; }
+    this.setState({ loginBusy: true, loginErr: '' });
+    const r = await rpc('ac_login', { p_pin: pin, p_name: name });
+    if (!r.ok) { this.setState({ loginBusy: false, loginErr: ERR[r.error] || ERR.network }); return; }
+    const session = { token: r.token, name: r.name };
+    try { localStorage.setItem(LS_SESSION, JSON.stringify(session)); } catch (e) {}
+    this.setState({ loginBusy: false, loginPin: '', session, loading: !this.index.size });
+    this.boot(session);
+  }
+  async logout() {
+    await this.sync(true);
+    if (Object.keys(this._pending).length) { this.showToast('err', 'ยังมีผลที่ไม่ได้ส่งขึ้นระบบ ต่ออินเทอร์เน็ตแล้วซิงค์ก่อนเปลี่ยนผู้ตรวจ', 3600); return; }
+    const s = this._session;
+    if (s) rpc('ac_logout', { p_token: s.token });
+    this.dropSession('');
+  }
+  dropSession(msg) {
+    this._session = null;
+    try { localStorage.removeItem(LS_SESSION); } catch (e) {}
+    this.stopCamera();
+    this.setState({ session: null, loginErr: msg, loginPin: '', view: 'scan', current: null, draft: null });
+  }
+  focusSearch() {   // เคอร์เซอร์ไปที่ช่องกรอกรหัสเสมอ (เหมาะกับเครื่องยิงบาร์โค้ด)
+    setTimeout(() => {
+      const el = this.manualRef.current;
+      if (el && this.state.view === 'scan' && !this.state.current && this.state.session) el.focus();
+    }, 80);
+  }
+
+  // ---------- helpers ----------
+  norm(s) { return String(s == null ? '' : s).trim().toUpperCase(); }
+  stripKey(s) { return String(s == null ? '' : s).toUpperCase().replace(/[^0-9A-Z]/g, ''); }  // เหลือแต่ตัวเลข+ตัวอักษร
+  findAsset(raw) {
+    if (!this.index) return null;
+    let s = String(raw == null ? '' : raw).trim();
+    if (!s) return null;
+    // 1) ตรงเป๊ะ
+    let hit = this.index.get(this.norm(s));
+    if (hit) return hit;
+    // 2) ถ้าเป็น URL/ข้อความยาว ลองดึงรหัสรูปแบบ 99-9999999999-9999 ออกมา
+    const m = s.match(/\d{2}-\d{9,11}-\d{3,5}(?:\/\d+)?/);
+    if (m) { hit = this.index.get(this.norm(m[0])); if (hit) return hit; }
+    // 3) ตัดขีด/ช่องว่าง/อักขระอื่นทิ้งแล้วเทียบ
+    const sk = this.stripKey(m ? m[0] : s);
+    if (sk) { hit = this.indexStripped.get(sk); if (hit) return hit; }
+    // 4) ตัวเลขล้วน — เทียบกับรหัสที่ตัดอักขระแล้ว (เผื่อ QR เก็บเฉพาะตัวเลข)
+    const digits = s.replace(/\D/g, '');
+    if (digits.length >= 12) { hit = this.indexStripped.get(digits); if (hit) return hit; }
+    return null;
+  }
+  clean(v) {   // ตัดค่า error จากสูตรใน Sheet (#NAME? #REF! ฯลฯ) ออก
+    const s = String(v == null ? '' : v).trim();
+    if (/^#(NAME\?|REF!|VALUE!|N\/A|DIV\/0!|NULL!|NUM!|ERROR!|CALC!|SPILL!|GETTING_DATA)$/i.test(s)) return '';
+    return s;
+  }
+  normFloor(s) {
+    s = this.clean(s);
+    const m = s.match(/^(\d+)$/);
+    if (m) return 'ชั้น ' + m[1];
+    return s;
+  }
+  imgCodeFor(name) {   // ดึงรหัสกลุ่มรูปจากต้นชื่อทรัพย์สิน เช่น "PCH-14 STAFF LOUNGE" → "PCH-14"
+    const m = this.clean(name).match(/^([A-Z]{1,5}-\d+[A-Z]?)\b/);
+    return m ? m[1] : '';
+  }
+  setPending(p) { this._pending = p; this.setState({ pending: p }); try { localStorage.setItem(LS_PENDING, JSON.stringify(p)); return true; } catch (e) { return false; } }
+  persistRecent(recent) { try { localStorage.setItem(LS_RECENT, JSON.stringify(recent)); } catch (e) {} }
+  effStatus(code) {
+    const k = this.norm(code);
+    const e = this._pending && this._pending[k]; if (e) return e.status;
+    const a = this.index && this.index.get(k); return a ? this.clean(a.status) : '';
+  }
+  beep(ok) {
+    try {
+      const ac = this._ac || (this._ac = new (window.AudioContext || window.webkitAudioContext)());
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.connect(g); g.connect(ac.destination);
+      o.frequency.value = ok ? 880 : 280;
+      g.gain.setValueAtTime(0.0001, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.18);
+      o.start(); o.stop(ac.currentTime + 0.2);
+    } catch (e) {}
+  }
+  showToast(type, text, ms) {
+    this.setState({ toast: { type, text } });
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => this.setState({ toast: null }), ms || 2200);
+  }
+
+  // ---------- camera ----------
+  async toggleCamera() { if (this.state.cameraOn) this.stopCamera(); else await this.startCamera(); }
+  async startCamera() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+      this._stream = stream;
+      this.setState({ cameraOn: true }, () => {
+        const v = this.videoRef.current;
+        if (v) { v.srcObject = stream; v.play().catch(() => {}); }
+        this._lastHit = { code: '', t: 0 };
+        this._raf = requestAnimationFrame(() => this.scanLoop());
+      });
+    } catch (e) {
+      this.showToast('err', 'เปิดกล้องไม่ได้ — อนุญาตสิทธิ์กล้องแล้วลองใหม่', 3200);
+    }
+  }
+  stopCamera() {
+    cancelAnimationFrame(this._raf);
+    if (this._stream) { this._stream.getTracks().forEach(t => t.stop()); this._stream = null; }
+    if (this.videoRef.current) this.videoRef.current.srcObject = null;
+    if (this.state.cameraOn) this.setState({ cameraOn: false });
+  }
+  scanLoop() {
+    if (!this.state.cameraOn) return;
+    const v = this.videoRef.current, c = this.canvasRef.current;
+    // pause detection while a sheet is open and not in continuous mode
+    const paused = this.state.current && !this.state.continuous;
+    if (!paused && v && c && v.readyState >= 2 && window.jsQR) {
+      const w = v.videoWidth, h = v.videoHeight;
+      if (w && h) {
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(v, 0, 0, w, h);
+        try {
+          const img = ctx.getImageData(0, 0, w, h);
+          const res = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+          if (res && res.data) this.onDetected(res.data.trim());
+        } catch (e) {}
+      }
+    }
+    this._raf = requestAnimationFrame(() => this.scanLoop());
+  }
+  onDetected(raw) {
+    const now = Date.now();
+    if (this._lastHit && this._lastHit.code === raw && now - this._lastHit.t < 2500) return;
+    this._lastHit = { code: raw, t: now };
+    this.lookup(raw);
+  }
+
+  // ---------- lookup / detail ----------
+  async lookup(raw) {
+    const asset = this.findAsset(raw);
+    if (asset) {
+      const already = !!this.effStatus(asset.code);
+      this.beep(true);
+      if (!this.state.continuous) this.stopCamera();   // เจอแล้วปิดกล้องทันที (ยกเว้นโหมดสแกนต่อเนื่อง)
+      if (already) this.showToast('info', 'รายการนี้ตรวจแล้ว — เปิดเพื่อแก้ไข', 1800);
+      this.openDetail(asset);
+      this.pushRecent({ code: asset.code, found: true });
+      return;
+    }
+    // หาในเครื่องไม่เจอ — ดึงส่วนที่เพิ่มใหม่จากระบบแล้วลองอีกครั้ง
+    this.showToast('info', 'กำลังค้นหาในระบบ…', 6000);
+    await this.sync(true);
+    const found = this.findAsset(raw);
+    if (found) {
+      this.beep(true);
+      if (!this.state.continuous) this.stopCamera();
+      this.setState({ toast: null });
+      this.openDetail(found);
+      this.pushRecent({ code: found.code, found: true });
+      return;
+    }
+    this.beep(false);
+    this.showToast('err', 'ไม่พบรหัส "' + raw + '" ในฐานข้อมูล', 2600);
+    this.pushRecent({ code: raw, found: false });
+  }
+  draftFor(asset) {
+    const e = this._pending[this.norm(asset.code)];
+    if (e) return { status: e.status, floor: e.floor, dept: e.dept, room: e.room };
+    return {
+      status: this.clean(asset.status),
+      floor: this.clean(asset.floor) || asset._floor || '',
+      dept: this.clean(asset.dept) || this.clean(asset.srcDept) || '',
+      room: this.clean(asset.room) || '',
+    };
+  }
+  openDetail(asset) {
+    asset = this.index.get(this.norm(asset.code)) || asset;
+    this._draftTouched = false;
+    this.setState({ current: asset, draft: this.draftFor(asset), imgUrl: '', imgStatus: this.imgCodeFor(asset.name) ? 'loading' : 'none' });
+    const ic = this.imgCodeFor(asset.name);
+    if (ic) this.resolveImage(ic);
+    this.sync(true);
+  }
+  async resolveImage(code) {
+    // ตรวจว่ามีไฟล์รูปจริงด้วย fetch ก่อน (404 จาก fetch ไม่ทำให้ขึ้นแถบ error) แล้วค่อยแสดง <img>
+    const token = (this._imgReq = (this._imgReq || 0) + 1);
+    const base = this.state.imgBase || 'images/';
+    for (const ext of IMG_EXTS) {
+      const url = base + encodeURIComponent(code) + ext;
+      let ok = false;
+      try { const r = await fetch(url); ok = r.ok; } catch (e) { ok = false; }
+      if (token !== this._imgReq) return;            // เปิดรายการอื่นแล้ว ยกเลิก
+      if (ok) { this.setState({ imgUrl: url, imgStatus: 'ok' }); return; }
+    }
+    if (token === this._imgReq) this.setState({ imgStatus: 'none' });
+  }
+  closeDetail() { this._imgReq = (this._imgReq || 0) + 1; this.setState({ current: null, draft: null, imgUrl: '', imgStatus: 'idle' }); this.focusSearch(); }
+
+  setDraftStatus(s) { this._draftTouched = true; this.setState({ draft: { ...this.state.draft, status: s } }); }
+  setDraft(field, val) { this._draftTouched = true; this.setState({ draft: { ...this.state.draft, [field]: val } }); }
+
+  async saveCurrent() {
+    const cur = this.state.current, d = this.state.draft;
+    if (!cur || !d || !d.status) { this.showToast('err', 'เลือกสถานะก่อนบันทึก', 1800); return; }
+    const rec = { code: cur.code, status: d.status, floor: d.floor || '', dept: d.dept || '', room: d.room || '', by: this._session.name, at: new Date().toISOString() };
+    const stored = this.setPending({ ...this._pending, [this.norm(cur.code)]: rec });
+    this.closeDetail();
+    this.showToast('ok', 'บันทึกแล้ว: ' + (STATUS[d.status] ? STATUS[d.status].short : d.status), 1800);
+    const ok = await this.sync(true);
+    if (!ok && this._session && this._pending[this.norm(cur.code)]) {
+      this.showToast('info', stored ? 'เก็บผลไว้ในเครื่องแล้ว จะส่งขึ้นระบบเองเมื่อเชื่อมต่อได้' : 'ยังส่งไม่ได้และเครื่องนี้เก็บข้อมูลไม่ได้ อย่าปิดแอปจนกว่าจะซิงค์สำเร็จ', 3600);
+    }
+  }
+
+  pushRecent(item) {
+    const stamp = new Date();
+    const time = stamp.getHours().toString().padStart(2, '0') + ':' + stamp.getMinutes().toString().padStart(2, '0');
+    const entry = { code: item.code, found: item.found, time, ts: stamp.getTime() };
+    const recent = [entry, ...this.state.recent.filter(r => !(r.code === item.code))].slice(0, 12);
+    this.persistRecent(recent);
+    this.setState({ recent });
+  }
+
+  // ---------- sync ----------
+  // ส่งผลที่ค้างขึ้นก่อน แล้วดึงเฉพาะส่วนที่เปลี่ยน ทำทีละรอบ ถ้ามีคำขอระหว่างทำจะต่อให้อีกรอบ
+  sync(silent) {
+    if (!this._session) return Promise.resolve(false);
+    if (this._syncing) {
+      return this._next || (this._next = this._syncing.then(() => { this._next = null; return this.sync(silent); }));
+    }
+    this._syncing = this.runSync(silent)
+      .catch(() => false)
+      .then(ok => { this._syncing = null; return ok; });
+    return this._syncing;
+  }
+  async runSync(silent) {
+    const token = this._session.token;
+    if (!silent) this.setState({ syncing: true });
+    const done = (ok, error) => {
+      if (error === 'auth') this.dropSession('หมดเวลาใช้งาน หรือมีการเปลี่ยน PIN กรุณาเข้าใหม่ ผลที่ค้างในเครื่องยังอยู่');
+      this.setState(ok ? { syncing: false, online: true, lastSync: Date.now() } : { syncing: false, online: false });
+      if (!silent && error !== 'auth') this.showToast(ok ? 'ok' : 'err', ok ? 'ซิงค์เรียบร้อย' : (ERR[error] || ERR.network), 2400);
+      return ok;
+    };
+    // 1) ส่งขึ้น
+    let queue = Object.values(this._pending);
+    while (queue.length) {
+      const batch = queue.slice(0, 100); queue = queue.slice(100);
+      const r = await rpc('ac_save', { p_token: token, p_updates: batch });
+      if (!r.ok) return done(false, r.error);
+      const left = { ...this._pending }, bad = [];
+      r.results.forEach((x, i) => {
+        const b = batch[i], k = this.norm(b.code), a = this.index.get(k);
+        if (left[k] && left[k].at === b.at) delete left[k];
+        if (!x.error && a) Object.assign(a, { status: b.status, floor: b.floor, dept: b.dept, room: b.room, by: b.by, at: b.at });
+        if (x.error) bad.push(b.code + (x.error === 'stale' ? ' มีผู้บันทึกผลใหม่กว่าแล้ว' : ' ไม่พบในระบบ'));
+      });
+      this.setPending(left);
+      this.setState({ rev: this.state.rev + 1 });
+      if (bad.length) this.showToast('err', 'ไม่ได้บันทึก: ' + bad.slice(0, 2).join(', ') + (bad.length > 2 ? ' และอีก ' + (bad.length - 2) + ' รายการ' : ''), 5000);
+    }
+    // 2) ดึงลง
+    let first = !this.index.size || this._wipe, got = [];
+    let after = this._wipe ? 0 : this.cursor;
+    for (;;) {
+      const r = await rpc('ac_pull', { p_token: token, p_after: after, p_limit: PULL_SIZE });
+      if (!r.ok) return done(false, r.error);
+      if (r.max < after) { this._wipe = true; first = true; after = 0; got = []; continue; }   // ฐานข้อมูลถูกติดตั้งใหม่
+      got = got.concat(r.rows); after = r.last;
+      if (first) this.setState({ loadCount: got.length });
+      if (!r.more) break;
+    }
+    if (this._wipe) { this.index.clear(); this.indexStripped.clear(); }
+    if (got.length || this._wipe) this.mergeRows(got);
+    this.cursor = after;
+    if (got.length || this._wipe) { const wipe = this._wipe; this._wipe = false; await Local.save(got, after, wipe).catch(() => {}); }
+    return done(true);
+  }
+  syncNow() { return this.sync(false); }
+
+  exportCsv() {
+    const rows = this.state.assets.map(a => { const p = this._pending[this.norm(a.code)]; return p ? { ...a, ...p } : a; }).filter(a => this.clean(a.status));
+    if (!rows.length) { this.showToast('info', 'ยังไม่มีรายการที่ตรวจ', 1800); return; }
+    const head = ['รหัสครุภัณฑ์', 'ชื่อทรัพย์สิน', 'สติกเกอร์', 'ชั้น', 'แผนก', 'ห้อง', 'ผู้ตรวจ', 'เวลาตรวจ'];
+    const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [head.map(esc).join(',')];
+    rows.forEach(r => lines.push([r.code, r.name, r.status, r.floor, r.dept, r.room, r.by, this.when(r.at)].map(esc).join(',')));
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ตรวจนับครุภัณฑ์_' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  async resetLocal() {
+    if (Object.keys(this._pending).length) await this.sync(true);
+    if (Object.keys(this._pending).length) { this.showToast('err', 'ยังมีผลที่ไม่ได้ส่งขึ้นระบบ ซิงค์ให้สำเร็จก่อน', 2800); return; }
+    this._wipe = true;
+    this.sync(false);
+  }
+  when(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ---------- render ----------
+  floorNum(f) { const m = String(f).match(/\d+/); return m ? parseInt(m[0]) : (String(f).includes('ใต้ดิน') ? -1 : 999); }
+  calcStats(s, fmt) {
+    // ---- stats ----
+    const counts = { 'ติดแล้ว พื้นผิวปกติ': 0, 'ติดแล้ว พิ้นผิวโลหะ': 0, 'ไม่พบ': 0 };
+    let checked = 0;
+    for (const a of s.assets) {
+      const st = this.effStatus(a.code);
+      if (st) { checked++; if (counts[st] != null) counts[st]++; }
+    }
+    const total = s.assets.length;
+    const pct = total ? Math.round(checked / total * 100) : 0;
+    const statCards = [
+      { label: 'ปกติ', color: STATUS['ติดแล้ว พื้นผิวปกติ'].color, count: fmt(counts['ติดแล้ว พื้นผิวปกติ']) },
+      { label: 'โลหะ', color: STATUS['ติดแล้ว พิ้นผิวโลหะ'].color, count: fmt(counts['ติดแล้ว พิ้นผิวโลหะ']) },
+      { label: 'ไม่พบ', color: STATUS['ไม่พบ'].color, count: fmt(counts['ไม่พบ']) },
+      { label: 'ยังไม่ตรวจ', color: '#94a3b8', count: fmt(total - checked) },
+    ];
+
+    // floor progress (by srcFloor normalized)
+    const fp = new Map();
+    for (const a of s.assets) {
+      const fl = a._floor || 'ไม่ระบุชั้น';
+      if (!fp.has(fl)) fp.set(fl, { total: 0, checked: 0 });
+      const o = fp.get(fl); o.total++; if (this.effStatus(a.code)) o.checked++;
+    }
+    const floorNum = f => this.floorNum(f);
+    const floorProgress = [...fp.entries()].map(([floor, o]) => ({
+      floor, total: fmt(o.total), checked: fmt(o.checked),
+      pct: o.total ? Math.round(o.checked / o.total * 100) : 0,
+      barColor: '#0f766e',
+    })).sort((a, b) => floorNum(a.floor) - floorNum(b.floor));
+
+    // work-type progress (by AO / workType)
+    const wp = new Map();
+    for (const a of s.assets) {
+      const w = this.clean(a.workType) || 'ไม่ระบุประเภท';
+      if (!wp.has(w)) wp.set(w, { total: 0, checked: 0 });
+      const o = wp.get(w); o.total++; if (this.effStatus(a.code)) o.checked++;
+    }
+    const workProgress = [...wp.entries()].map(([work, o]) => ({
+      work, total: fmt(o.total), checked: fmt(o.checked), rawTotal: o.total,
+      pct: o.total ? Math.round(o.checked / o.total * 100) : 0,
+      barColor: '#7c4ddb',
+    })).sort((a, b) => b.rawTotal - a.rawTotal);
+    return { checked, total, pct, statCards, floorProgress, workProgress };
+  }
+  renderVals() {
+    const s = this.state;
+    const fmt = n => n.toLocaleString('en-US');
+    const signedIn = !!s.session;
+    const ready = signedIn && !s.loading;
+
+    // sync chip
+    const pending = Object.keys(s.pending).length;
+    let syncChipLabel, syncDotColor, syncChipBg, syncChipColor;
+    if (!signedIn) { syncChipLabel = 'ยังไม่เข้าใช้'; syncDotColor = '#94a3b8'; syncChipBg = '#eef1f5'; syncChipColor = '#45556b'; }
+    else if (s.syncing) { syncChipLabel = 'กำลังซิงค์…'; syncDotColor = '#f59e0b'; syncChipBg = '#eef1f5'; syncChipColor = '#45556b'; }
+    else if (pending) { syncChipLabel = 'รอส่ง ' + pending; syncDotColor = '#f59e0b'; syncChipBg = '#fff3da'; syncChipColor = '#8a5a00'; }
+    else if (!s.online) { syncChipLabel = 'ออฟไลน์'; syncDotColor = '#c0392b'; syncChipBg = '#fde8e6'; syncChipColor = '#a93226'; }
+    else { syncChipLabel = 'ซิงค์แล้ว'; syncDotColor = '#16a34a'; syncChipBg = '#dcfce7'; syncChipColor = '#15703a'; }
+
+    // nav
+    const nav = [['scan', 'สแกน', 'scan'], ['list', 'รายการ', 'list'], ['progress', 'สรุป', 'chart'], ['settings', 'ตั้งค่า', 'gear']];
+    const navItems = nav.map(([id, label, ic]) => {
+      const active = s.view === id;
+      return {
+        label, icon: { __html: ICONS[ic] },
+        color: active ? '#0f766e' : '#95a5af',
+        bg: active ? '#e2f0ee' : 'transparent',
+        onClick: () => { if (id !== 'scan' && s.cameraOn) this.stopCamera(); this.setState({ view: id }); if (id === 'scan') this.focusSearch(); },
+      };
+    });
+
+    if (!this._stats || this._stats.rev !== s.rev || this._stats.pending !== s.pending) this._stats = { rev: s.rev, pending: s.pending, ...this.calcStats(s, fmt) };
+    const { checked, total, pct, statCards, floorProgress, workProgress } = this._stats;
+    const floorNum = f => this.floorNum(f);
+
+    // ---- list ----
+    const term = s.searchTerm.trim().toUpperCase();
+    let filtered = s.assets;
+    if (term) filtered = filtered.filter(a => a._find.includes(term));
+    if (s.filterFloor) filtered = filtered.filter(a => a._floor === s.filterFloor);
+    if (s.filterStatus !== 'all') {
+      filtered = filtered.filter(a => {
+        const st = this.effStatus(a.code);
+        if (s.filterStatus === 'unchecked') return !st;
+        if (s.filterStatus === 'checked') return !!st && st !== 'ไม่พบ';
+        if (s.filterStatus === 'notfound') return st === 'ไม่พบ';
+        return true;
+      });
+    }
+    const listTotal = filtered.length;
+    const visibleList = filtered.slice(0, s.listLimit).map(a => {
+      const st = this.effStatus(a.code);
+      const meta = st ? (STATUS[st] || { bg: '#eef1f5', color: '#6b7688', short: st }) : null;
+      return {
+        code: a.code, name: a.name || '—',
+        srcLabel: [a._floor, this.clean(a.srcDept)].filter(Boolean).join(' · ') || '—',
+        badge: meta ? meta.short : 'ยังไม่ตรวจ',
+        badgeBg: meta ? meta.bg : '#eef1f5',
+        badgeColor: meta ? meta.color : '#94a3b8',
+        onOpen: () => this.openDetail(a),
+      };
+    });
+    const statusFilterDefs = [['all', 'ทั้งหมด'], ['unchecked', 'ยังไม่ตรวจ'], ['checked', 'ตรวจแล้ว'], ['notfound', 'ไม่พบ']];
+    const statusFilters = statusFilterDefs.map(([id, label]) => {
+      const active = s.filterStatus === id;
+      return { label, onClick: () => this.setState({ filterStatus: id, listLimit: 50 }),
+        bg: active ? '#0f766e' : '#fff', color: active ? '#fff' : '#55666f', border: active ? '#0f766e' : '#e0e7eb' };
+    });
+    if (this._floorRev !== s.rev) { this._floorRev = s.rev; this._floorOpts = [...new Set(s.assets.map(a => a._floor).filter(Boolean))].sort((a, b) => floorNum(a) - floorNum(b)); }
+    const floorFilterOpts = this._floorOpts;
+
+    // recent
+    const recentScans = s.recent.map(r => {
+      const a = this.index ? this.index.get(this.norm(r.code)) : null;
+      const st = r.found ? this.effStatus(r.code) : '';
+      const meta = st ? STATUS[st] : null;
+      return {
+        code: r.code, time: r.time,
+        label: !r.found ? 'ไม่พบในฐานข้อมูล' : (a ? (a.name || '—') : '—'),
+        dotColor: !r.found ? '#dc2626' : (meta ? meta.color : '#94a3b8'),
+        dotBg: !r.found ? '#fee2e2' : (meta ? meta.bg : '#eef1f4'),
+        onOpen: () => { if (a) this.openDetail(a); else this.showToast('err', 'ไม่พบรหัสนี้', 1800); },
+      };
+    });
+
+    // ---- detail ----
+    const cur = s.current;
+    const d = s.draft || {};
+    let detailFields = [], statusOptions = [], curAlreadyChecked = false, curPrevStatus = '', curPrevBg = '', curPrevColor = '';
+    let saveBtnBg = '#0f766e', saveBtnLabel = 'บันทึกผลการตรวจ', saveBtnOpacity = 1;
+    if (cur) {
+      const g = v => this.clean(v);
+      const f = [
+        ['รหัสครุภัณฑ์', cur.code], ['ชื่อทรัพย์สิน', g(cur.name)], ['หมายเหตุ', g(cur.note)],
+        ['ที่ตั้งเดิม', g(cur.origLoc)], ['New! Location', g(cur.placeLoc)], ['ประเภทงาน', g(cur.workType)],
+      ];
+      const pend = s.pending[this.norm(cur.code)];
+      if (pend) f.push(['ตรวจล่าสุด', pend.by + ' · ' + this.when(pend.at) + ' (รอส่ง)']);
+      else if (cur.by) f.push(['ตรวจล่าสุด', cur.by + ' · ' + this.when(cur.at)]);
+      detailFields = f.map((x, i) => ({ label: x[0], value: x[1] ? x[1] : '—', border: i === f.length - 1 ? 'transparent' : '#f0f2f5' }));
+      statusOptions = STATUS_ORDER.map(st => {
+        const m = STATUS[st]; const sel = d.status === st;
+        return { label: st, onClick: () => this.setDraftStatus(st),
+          border: sel ? m.color : '#e6ebef', bg: sel ? m.bg : '#fff',
+          dot: sel ? m.color : '#c3ced6', dotFill: '#fff', innerDot: sel ? m.color : 'transparent',
+          textColor: sel ? m.color : '#33454e' };
+      });
+      const prev = this.effStatus(cur.code);
+      if (prev) { curAlreadyChecked = true; curPrevStatus = prev; const pm = STATUS[prev] || {}; curPrevBg = pm.bg || '#fff3da'; curPrevColor = pm.color || '#a06a00'; }
+      if (!d.status) { saveBtnBg = '#b8c4cb'; saveBtnOpacity = .8; saveBtnLabel = 'เลือกสถานะก่อนบันทึก'; }
+      else { saveBtnLabel = 'บันทึก: ' + (STATUS[d.status] ? STATUS[d.status].short : d.status); }
+    }
+
+    // toast
+    const t = s.toast;
+    const toastBg = t ? (t.type === 'ok' ? '#16a34a' : t.type === 'err' ? '#dc2626' : '#334155') : '#334155';
+    const toastIcon = t ? (t.type === 'ok' ? '✓' : t.type === 'err' ? '!' : 'ⓘ') : '';
+
+    return {
+      loading: signedIn && s.loading, ready, isLogin: !signedIn, showNav: ready,
+      headerSub: signedIn ? 'ผู้ตรวจ: ' + s.session.name : 'ตรวจนับครุภัณฑ์ด้วย QR Code',
+      loadingLabel: s.loadCount ? 'โหลดครุภัณฑ์แล้ว ' + fmt(s.loadCount) + ' รายการ…' : 'กำลังโหลดฐานข้อมูลครุภัณฑ์…',
+      loginName: s.loginName, loginPin: s.loginPin, loginErr: s.loginErr, hasLoginErr: !!s.loginErr,
+      loginHint: pending ? 'มีผลตรวจรอส่ง ' + pending + ' รายการ จะส่งขึ้นระบบหลังเข้าใช้งาน' : 'ชื่อนี้จะบันทึกไปกับผลตรวจทุกรายการ',
+      loginBtn: s.loginBusy ? 'กำลังตรวจสอบ…' : 'เข้าใช้งาน', loginOpacity: s.loginBusy ? .65 : 1,
+      onLoginName: e => this.setState({ loginName: e.target.value }), onLoginPin: e => this.setState({ loginPin: e.target.value }),
+      onLogin: e => { e.preventDefault(); this.login(); },
+      checkerName: signedIn ? s.session.name : '', onLogout: () => this.logout(),
+      connLabel: s.online ? 'เชื่อมต่ออยู่' : 'ออฟไลน์ ใช้ข้อมูลในเครื่อง',
+      lastSyncLabel: s.lastSync ? this.when(s.lastSync) : 'ยังไม่ได้ซิงค์', pendingLabel: fmt(pending) + ' รายการ',
+      isScan: ready && s.view === 'scan', isList: ready && s.view === 'list',
+      isProgress: ready && s.view === 'progress', isSettings: ready && s.view === 'settings',
+      navItems,
+      // sync chip
+      syncChipLabel, syncDotColor, syncChipBg, syncChipColor,
+      onSyncNow: () => { if (signedIn) this.syncNow(); },
+      // camera
+      videoRef: this.videoRef, canvasRef: this.canvasRef,
+      cameraOn: s.cameraOn, cameraOff: !s.cameraOn,
+      videoDisplay: s.cameraOn ? 'block' : 'none',
+      camBtnLabel: s.cameraOn ? 'หยุดกล้อง' : 'เปิดกล้องสแกน',
+      camBtnBg: s.cameraOn ? '#b3261e' : '#0f766e',
+      camBtnShadow: s.cameraOn ? 'rgba(179,38,30,.26)' : 'rgba(15,118,110,.26)',
+      camBtnIcon: { __html: s.cameraOn
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>' },
+      onToggleCamera: () => this.toggleCamera(),
+      continuous: s.continuous, onToggleContinuous: () => this.setState({ continuous: !s.continuous }),
+      contColor: s.continuous ? '#0f766e' : '#8695a0', contBg: s.continuous ? '#e2f0ee' : '#fff',
+      contBorder: s.continuous ? '#0f766e' : '#dde4ea', contFill: s.continuous ? '#0f766e' : 'transparent',
+      contTrackBg: s.continuous ? '#0f766e' : '#cbd5da', contKnobX: s.continuous ? '17px' : '2px',
+      // manual
+      manualRef: this.manualRef,
+      manualCode: s.manualCode, onManualChange: e => this.setState({ manualCode: e.target.value }),
+      onManualSubmit: e => { e.preventDefault(); const v = s.manualCode.trim(); if (v) { this.lookup(v); this.setState({ manualCode: '' }); } this.focusSearch(); },
+      // recent
+      recentScans, hasRecent: recentScans.length > 0, noRecent: recentScans.length === 0,
+      onClearRecent: () => { this.persistRecent([]); this.setState({ recent: [] }); },
+      // list
+      searchTerm: s.searchTerm, onSearchChange: e => this.setState({ searchTerm: e.target.value, listLimit: 50 }),
+      statusFilters, filterFloor: s.filterFloor, floorFilterOpts,
+      onFloorFilterChange: e => this.setState({ filterFloor: e.target.value, listLimit: 50 }),
+      visibleList, listCountLabel: fmt(listTotal),
+      canLoadMore: listTotal > s.listLimit, listEmpty: listTotal === 0,
+      onLoadMore: () => this.setState({ listLimit: s.listLimit + 50 }),
+      // progress
+      pct, checkedLabel: fmt(checked), totalLabel: fmt(total), statCards, floorProgress, workProgress,
+      // detail
+      hasCurrent: !!cur, cur: cur || {}, detailFields, statusOptions,
+      // asset photo
+      imgTry: !!cur && s.imgStatus === 'ok',
+      imgBoxDisplay: 'block',
+      imgCodeLabel: cur ? this.imgCodeFor(cur.name) : '',
+      imgEl: (cur && s.imgStatus === 'ok' && s.imgUrl) ? React.createElement('img', {
+        src: s.imgUrl,
+        style: { width: '100%', maxHeight: '260px', objectFit: 'contain', display: 'block', background: '#11161f' },
+      }) : null,
+      curAlreadyChecked, curPrevStatus, curPrevBg, curPrevColor,
+      draftFloor: d.floor || '', draftDept: d.dept || '', draftRoom: d.room || '',
+      onDraftFloor: e => this.setDraft('floor', e.target.value),
+      onDraftDept: e => this.setDraft('dept', e.target.value),
+      onDraftRoom: e => this.setDraft('room', e.target.value),
+      onSaveCurrent: () => this.saveCurrent(), onCloseDetail: () => this.closeDetail(),
+      saveBtnBg, saveBtnLabel, saveBtnOpacity, stopProp: e => e.stopPropagation(),
+      floorOpts: s.options.floors, deptOpts: s.options.depts, roomOpts: s.options.rooms,
+      // settings
+      onExport: () => this.exportCsv(), onResetLocal: () => this.resetLocal(),
+      imgBase: s.imgBase,
+      onImgBaseChange: e => { const v = e.target.value; this.setState({ imgBase: v }); try { localStorage.setItem(LS_IMGBASE, v); } catch (_) {} },
+      // toast
+      hasToast: !!t, toastMsg: t ? t.text : '', toastBg, toastIcon,
+    };
+  }
+}
+</script>
+</body>
+</html>
