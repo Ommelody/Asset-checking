@@ -4,21 +4,31 @@
  *  - ผลตรวจนับ:       Supabase → Sheet  (ทุก 5 นาที ลงคอลัมน์ AJ, AK, AL, AM)
  *
  *  ติดตั้ง: เพิ่มเป็นไฟล์ใหม่ใน Apps Script ของ Sheet เดิม (ไม่ต้องลบ Code.gs เดิม)
- *  ใส่ AC_SYNC_KEY ด้านล่าง → บันทึก → เลือกฟังก์ชัน acInstall → กด Run หนึ่งครั้ง
+ *  1) บันทึก → เลือกฟังก์ชัน acInstall → กด Run
+ *  2) ครั้งแรกจะแสดงคำสั่ง SQL หนึ่งคำสั่ง ให้คัดลอกไปรันใน Supabase SQL Editor
+ *  3) กลับมากด Run acInstall อีกครั้ง
+ *  (สคริปต์สร้างและเก็บ sync key เอง ไม่ต้องกรอก)
  ***********************************************************************/
-
-var AC_SYNC_KEY = 'ใส่ sync key ตรงนี้';
 
 var AC_URL   = 'https://rduvaovnnrifdgrfeumr.supabase.co';
 var AC_ANON  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkdXZhb3ZubnJpZmRncmZldW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDc4NDEsImV4cCI6MjA5NjU4Mzg0MX0.rJSn9XZC-_QCsUUI0wtoXwA-qLSzbPRoICUkS8Ar39o';
 var AC_SHEET = 'ALL';
+var AC_BAD_KEY = 'sync key ยังไม่ตรงกับฐานข้อมูล ให้รัน acInstall';
 // คอลัมน์ในชีต (A=1)
 var AC_COL = { code: 2, name: 3, srcFloor: 19, srcDept: 20, note: 27, origLoc: 28, placeLoc: 33,
                status: 36, floor: 37, dept: 38, room: 39, workType: 41 };
 
 /** รันครั้งเดียวหลังใส่ key: ตั้งเวลาทำงาน เพิ่มเมนู และส่งทะเบียนชุดแรก */
 function acInstall() {
-  acCall_('ac_sheet_changes', { p_after: 0, p_limit: 1 });   // ตรวจ key ก่อน
+  try {
+    acCall_('ac_sheet_changes', { p_after: 0, p_limit: 1 });   // ตรวจ key ก่อน
+  } catch (e) {
+    if (e.message !== AC_BAD_KEY) throw e;
+    console.log('เหลืออีกขั้นเดียว: คัดลอกคำสั่งด้านล่างทั้งหมดไปรันใน Supabase SQL Editor (โปรเจค '
+      + AC_URL.replace(/^https:\/\/|\..*$/g, '') + ') แล้วกลับมารัน acInstall อีกครั้ง');
+    console.log(acKeySql_());
+    return;
+  }
   var mine = ['acMenu', 'acPullResults', 'acPushRegister'];
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (mine.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
@@ -82,6 +92,24 @@ function acPullResults() {
   } finally { lock.releaseLock(); }
 }
 
+/** sync key สร้างครั้งแรกอัตโนมัติ เก็บใน Script Properties ของชีตนี้ */
+function acKey_() {
+  var props = PropertiesService.getScriptProperties(), k = props.getProperty('AC_KEY');
+  if (!k) {
+    k = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    props.setProperty('AC_KEY', k);
+  }
+  return k;
+}
+
+/** คำสั่ง SQL ที่ลงทะเบียน key นี้กับฐานข้อมูล (มีเฉพาะค่าแฮช ไม่ใช่ตัว key) */
+function acKeySql_() {
+  var hash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, acKey_(), Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+  return "insert into asset_checking.config (name, value) values ('sync_key_hash', '" + hash + "') "
+    + "on conflict (name) do update set value = excluded.value returning 'ลงทะเบียน key แล้ว' as result;";
+}
+
 function acSheet_() {
   var sh = SpreadsheetApp.getActive().getSheetByName(AC_SHEET);
   if (!sh) throw new Error('ไม่พบชีตชื่อ ' + AC_SHEET);
@@ -103,14 +131,14 @@ function acClean_(v) {
 }
 
 function acCall_(fn, args) {
-  args.p_key = AC_SYNC_KEY;
+  args.p_key = acKey_();
   var res = UrlFetchApp.fetch(AC_URL + '/rest/v1/rpc/' + fn, {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { apikey: AC_ANON, Authorization: 'Bearer ' + AC_ANON }, payload: JSON.stringify(args)
   });
   if (res.getResponseCode() !== 200) throw new Error('Supabase ตอบกลับ ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 300));
   var data = JSON.parse(res.getContentText());
-  if (!data.ok) throw new Error(data.error === 'auth' ? 'sync key ไม่ถูกต้อง' : data.error);
+  if (!data.ok) throw new Error(data.error === 'auth' ? AC_BAD_KEY : data.error);
   return data;
 }
 

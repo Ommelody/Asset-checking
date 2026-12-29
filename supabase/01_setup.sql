@@ -257,4 +257,4 @@ grant execute on function public.ac_login(text, text), public.ac_logout(text), p
 
 commit;
 notify pgrst, 'reload schema';
-select 'ติดตั้งฐานข้อมูล Asset checking เรียบร้อย ไปต่อที่ไฟล์ 02_pin_and_key.sql' as result;
+select 'ติดตั้งฐานข้อมูล Asset checking เรียบร้อย ไปต่อที่ไฟล์ 02_pin.sql' as result;

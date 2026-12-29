@@ -11,9 +11,10 @@
 ## ติดตั้ง
 
 1. **ฐานข้อมูล** เปิด Supabase → SQL Editor วางไฟล์ `supabase/01_setup.sql` ทั้งไฟล์แล้วกด Run
-2. **PIN และ sync key** ใช้คำสั่งใน `supabase/02_pin_and_key.sql` ทีละคำสั่ง ตั้ง PIN ของทีม แล้วคัดลอก sync key ไว้
+2. **PIN** ใส่ PIN ของทีมในคำสั่งของ `supabase/02_pin.sql` แล้วกด Run
 3. **Google Sheet** เปิด Sheet เดิม → ส่วนขยาย → Apps Script → เพิ่มไฟล์สคริปต์ใหม่ วาง `google-sheet/AssetCheckingSync.gs`
-   ใส่ sync key ที่บรรทัด `AC_SYNC_KEY` → บันทึก → เลือก `acInstall` → Run (ส่งทะเบียนทั้งหมดขึ้น Supabase และตั้งเวลาซิงค์)
+   บันทึก → เลือก `acInstall` → Run จะได้คำสั่ง SQL หนึ่งคำสั่ง คัดลอกไปรันใน Supabase แล้วกลับมารัน `acInstall` อีกครั้ง
+   (ส่งทะเบียนทั้งหมดขึ้น Supabase และตั้งเวลาซิงค์)
 4. **เปิดเว็บ** GitHub → Settings → Pages → Deploy from a branch → `main` / `(root)`
 
 ## เรื่องที่ควรรู้
