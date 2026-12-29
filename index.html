@@ -148,16 +148,31 @@
       .dlg-info { flex-direction: row; } .dlg-photo { width: 84px; height: 84px; } .dlg-row > span:last-child { -webkit-line-clamp: 2; }
       .dlg-status button { min-height: 48px; } .dlg-foot { padding: 7px 16px 8px; }
     }
+    .pc-only { display: none; }
     @media (min-width: 1100px) {
-      .shell.on { display: grid; grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: auto 1fr; }
-      .shell.on > header { grid-column: 1 / -1; border-radius: 0 !important; }
-      .shell.on > main { grid-column: 2; grid-row: 2; }
-      .shell.on > .nav { grid-column: 1; grid-row: 2; position: sticky; top: 76px; bottom: auto; align-self: start; height: calc(100vh - 76px); display: flex; flex-direction: column; gap: 6px; padding: 18px 12px; box-shadow: 1px 0 0 #dfe6ea; background: #fff; }
+      .shell.on { display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto 1fr; }
+      .shell.on > header { grid-column: 1 / -1; border-radius: 0 !important; padding: 12px 24px !important; box-shadow: none !important; }
+      .shell.on > main { grid-column: 2; grid-row: 2; overflow: visible !important; }
+      .shell.on > .nav { grid-column: 1; grid-row: 2; position: sticky; top: 66px; bottom: auto; align-self: start; height: calc(100vh - 66px); display: flex; flex-direction: column; gap: 6px; padding: 18px 12px; box-shadow: 1px 0 0 #dfe6ea; background: #fff; }
       .shell.on > .nav button { flex-direction: row; gap: 12px; padding: 12px 14px; font-size: 14.5px; }
-      .page { padding: 24px 28px 40px; max-width: 1360px; margin: 0 auto; }
-      .cam { height: clamp(240px, 46vh, 460px); }
-      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .dlg { width: min(100%, 960px); }
+      .page { padding: 22px 28px 32px; }
+      .pc-only { display: block; }
+      .kpi { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); background: #fff; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(15,28,34,.05), 0 3px 12px rgba(15,28,34,.04); }
+      .kpi > div { padding: 15px 20px; } .kpi > div + div { box-shadow: -1px 0 0 #e6ecef; }
+      .kpi > div > span, .kpi small { font-size: 13px; color: #55666f; font-weight: 600; } .kpi b { display: block; font-size: 25px; line-height: 1.3; color: #16232b; font-variant-numeric: tabular-nums; }
+      .kpi i { display: block; height: 7px; margin-top: 5px; border-radius: 9px; background: #e3eaed; overflow: hidden; } .kpi i u { display: block; height: 100%; background: #0f766e; border-radius: 9px; }
+      .two.scan { grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 480px); gap: 22px; }
+      .two.scan > :first-child { order: 2; }
+      .cam { height: clamp(220px, 38vh, 380px); }
+      .listbar { display: flex; align-items: center; gap: 14px; } .listbar > :first-child { flex: 1; min-width: 260px; } .listbar .filters { margin: 0; }
+      .grid { margin-top: 10px; background: #fff; border-radius: 14px; box-shadow: 0 1px 2px rgba(15,28,34,.05), 0 3px 12px rgba(15,28,34,.04); }
+      .gr { display: grid; grid-template-columns: 178px minmax(200px, 2.4fr) 78px minmax(150px, 1.6fr) minmax(76px, .8fr) minmax(76px, .8fr) 124px 100px; gap: 13px; align-items: center; width: 100%; padding: 0 18px; text-align: left; font-size: 13.5px; color: #26363e; }
+      .gr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      button.gr { min-height: 42px; border-top: 1px solid #edf1f3; } button.gr:hover { background: #f0f8f6; } button.gr:last-child { border-radius: 0 0 14px 14px; }
+      .gr.head { position: sticky; top: 66px; z-index: 5; min-height: 40px; background: #e8eef0; border-radius: 14px 14px 0 0; font-size: 12.5px; font-weight: 700; color: #44555e; }
+      .tag { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+      .set { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+      .dlg { width: min(100%, 1000px); }
     }
     @media (prefers-reduced-motion: reduce) { .dlg, .dlg-back { animation: none; } }
     /* ซ่อนแถบ error overlay ของตัวแพ็กไฟล์ (bundle) ไม่ให้บังปุ่มบันทึก */
@@ -235,7 +250,12 @@
 
         <!-- ===================== SCAN VIEW ===================== -->
         <sc-if value="{{ isScan }}" hint-placeholder-val="{{ true }}">
-        <div class="two">
+        <div>
+          <div class="pc-only"><div class="kpi">
+            <div><span>ความคืบหน้าการตรวจนับ</span><b>{{ pct }}% <small>ตรวจแล้ว {{ checkedLabel }} จาก {{ totalLabel }}</small></b><i><u style="width: {{ pct }}%;"></u></i></div>
+            <sc-for list="{{ statCards }}" as="k" hint-placeholder-count="4"><div><span>{{ k.label }}</span><b>{{ k.count }}</b></div></sc-for>
+          </div></div>
+          <div class="two scan">
           <div>
           <!-- camera frame -->
           <div class="cam">
@@ -317,12 +337,23 @@
             <div style="margin-top: 9px; padding: 26px; text-align: center; color: #a9b6bf; font-size: 12.5px; background: #fff; border-radius: 15px; box-shadow: inset 0 0 0 1.5px #e6ebef;">ยังไม่มีรายการที่สแกน</div>
           </sc-if>
           </div>
+          </div>
+          <sc-if value="{{ showLatest }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 24px; font-size: 14px; font-weight: 700; color: #2b3b44;">ผลตรวจล่าสุดของทุกคน</div>
+          <div class="grid">
+            <div class="gr head" style="position: static;"><span>รหัสครุภัณฑ์</span><span>ชื่อทรัพย์สิน</span><span>ชั้น</span><span>แผนก</span><span>ห้อง</span><span>ผู้ตรวจ</span><span>เวลาตรวจ</span><span>สถานะ</span></div>
+            <sc-for list="{{ latestRows }}" as="it" hint-placeholder-count="0">
+              <button class="gr" onClick="{{ it.onOpen }}"><span class="mono">{{ it.code }}</span><span title="{{ it.name }}">{{ it.name }}</span><span>{{ it.floor }}</span><span title="{{ it.dept }}">{{ it.dept }}</span><span title="{{ it.room }}">{{ it.room }}</span><span title="{{ it.by }}">{{ it.by }}</span><span>{{ it.when }}</span><span><span class="tag" style="background: {{ it.badgeBg }}; color: {{ it.badgeInk }};">{{ it.badge }}</span></span></button>
+            </sc-for>
+          </div>
+          </sc-if>
         </div>
         </sc-if>
 
         <!-- ===================== LIST VIEW ===================== -->
         <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
         <div>
+          <div class="listbar">
           <div style="position: relative;">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#93a3ae" stroke-width="2.2" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
             <input value="{{ searchTerm }}" onChange="{{ onSearchChange }}" placeholder="ค้นหารหัส หรือชื่อทรัพย์สิน" style="width: 100%; padding: 14px 14px 14px 40px; border-radius: 15px; border: none; font-size: 14px; background: #fff; color: #16232b; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
@@ -342,9 +373,19 @@
             </select>
           </div>
           </div>
+          </div>
 
           <div style="margin-top: 12px; font-size: 12px; color: #8695a0; font-weight: 600;">พบ {{ listCountLabel }} รายการ</div>
 
+          <sc-if value="{{ isPc }}" hint-placeholder-val="{{ false }}">
+          <div class="grid">
+            <div class="gr head"><span>รหัสครุภัณฑ์</span><span>ชื่อทรัพย์สิน</span><span>ชั้น</span><span>แผนก</span><span>ห้อง</span><span>ผู้ตรวจ</span><span>เวลาตรวจ</span><span>สถานะ</span></div>
+            <sc-for list="{{ visibleList }}" as="it" hint-placeholder-count="0">
+              <button class="gr" onClick="{{ it.onOpen }}"><span class="mono">{{ it.code }}</span><span title="{{ it.name }}">{{ it.name }}</span><span>{{ it.floor }}</span><span title="{{ it.dept }}">{{ it.dept }}</span><span title="{{ it.room }}">{{ it.room }}</span><span title="{{ it.by }}">{{ it.by }}</span><span>{{ it.when }}</span><span><span class="tag" style="background: {{ it.badgeBg }}; color: {{ it.badgeInk }};">{{ it.badge }}</span></span></button>
+            </sc-for>
+          </div>
+          </sc-if>
+          <sc-if value="{{ isSmall }}" hint-placeholder-val="{{ true }}">
           <div class="cards">
             <sc-for list="{{ visibleList }}" as="it" hint-placeholder-count="6">
               <button onClick="{{ it.onOpen }}" style="text-align: left; display: flex; align-items: center; gap: 11px; background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
@@ -358,6 +399,7 @@
               </button>
             </sc-for>
           </div>
+          </sc-if>
 
           <sc-if value="{{ canLoadMore }}" hint-placeholder-val="{{ false }}">
             <button onClick="{{ onLoadMore }}" style="width: 100%; margin-top: 12px; padding: 13px; border-radius: 13px; background: #fff; font-weight: 700; font-size: 13.5px; color: #0f766e; box-shadow: inset 0 0 0 1.5px #cfe3e0;">โหลดเพิ่ม</button>
@@ -573,6 +615,7 @@ const STATUS_ORDER = ['ติดแล้ว พื้นผิวปกติ',
 // ===== การเชื่อมต่อ Supabase (anon key เป็นคีย์สาธารณะ ข้อมูลเปิดได้เมื่อมี PIN เท่านั้น) =====
 const SB_URL = 'https://rduvaovnnrifdgrfeumr.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkdXZhb3ZubnJpZmRncmZldW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDc4NDEsImV4cCI6MjA5NjU4Mzg0MX0.rJSn9XZC-_QCsUUI0wtoXwA-qLSzbPRoICUkS8Ar39o';
+const APP_VERSION = '2026.12.29-3';   // ต้องตรงกับ version.json
 const POLL_MS = 20000;            // ดึงผลของเครื่องอื่นทุก 20 วินาที (เฉพาะส่วนที่เปลี่ยน)
 const PULL_SIZE = 4000;
 const LS_PENDING = 'assetchecking.pending.v1';
@@ -690,13 +733,30 @@ class Component extends DCLogic {
     this._onKey = e => { if (e.key !== 'Escape' || !this.state.current) return; if (this.state.zoomed) this.setState({ zoomed: false }); else this.closeDetail(); };
     document.addEventListener('keydown', this._onKey);
     this._poll = setInterval(this._onWake, POLL_MS);
+    this._mq = window.matchMedia('(min-width: 1100px)');
+    this._onMq = () => this.setState({ isPc: this._mq.matches });
+    this._mq.addEventListener('change', this._onMq); this._onMq();
+    this._verT = setInterval(() => { if (!document.hidden) this.checkVersion(); }, 120000);
+    this._onVer = () => { if (!document.hidden) this.checkVersion(); };
+    document.addEventListener('visibilitychange', this._onVer); this.checkVersion();
     this.boot(session);
   }
   componentWillUnmount() {
-    this.stopCamera(); clearInterval(this._poll);
+    this.stopCamera(); clearInterval(this._poll); clearInterval(this._verT);
+    this._mq.removeEventListener('change', this._onMq); document.removeEventListener('visibilitychange', this._onVer);
     document.removeEventListener('keydown', this._onKey);
     document.removeEventListener('visibilitychange', this._onWake);
     window.removeEventListener('online', this._onWake);
+  }
+  // มีเวอร์ชันใหม่บนเว็บ: โหลดหน้าใหม่เองเมื่อไม่ได้กรอกอะไรค้างอยู่ (เวอร์ชันละครั้งเดียว)
+  async checkVersion() {
+    try {
+      const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).version;
+      const s = this.state;
+      if (!v || v === APP_VERSION || s.current || s.cameraOn || s.loginPin || s.manualCode || sessionStorage.getItem('assetchecking.reload') === v) return;
+      sessionStorage.setItem('assetchecking.reload', v);
+      location.reload();
+    } catch (e) {}
   }
   async boot(session) {
     this._session = session;
@@ -1057,6 +1117,13 @@ class Component extends DCLogic {
   }
 
   // ---------- render ----------
+  rowExtra(a) {
+    const r = this._pending[this.norm(a.code)] || a;
+    return {
+      floor: this.normFloor(r.floor) || a._floor || '—', dept: this.clean(r.dept) || this.clean(a.srcDept) || '—',
+      room: this.clean(r.room) || '—', by: r.by || '—', when: this.when(r.at) || '—',
+    };
+  }
   floorNum(f) { const m = String(f).match(/\d+/); return m ? parseInt(m[0]) : (String(f).includes('ใต้ดิน') ? -1 : 999); }
   calcStats(s, fmt) {
     // ---- stats ----
@@ -1101,7 +1168,9 @@ class Component extends DCLogic {
       pct: o.total ? Math.round(o.checked / o.total * 100) : 0,
       barColor: '#7c4ddb',
     })).sort((a, b) => b.rawTotal - a.rawTotal);
-    return { checked, total, pct, statCards, floorProgress, workProgress };
+    const at = a => { const p = s.pending[this.norm(a.code)]; return Date.parse((p || a).at) || 0; };
+    const latest = s.assets.map(a => [at(a), a]).filter(x => x[0]).sort((x, y) => y[0] - x[0]).slice(0, 15).map(x => x[1]);
+    return { checked, total, pct, statCards, floorProgress, workProgress, latest };
   }
   componentDidUpdate() { document.body.style.overflow = this.state.current ? 'hidden' : ''; }
   renderVals() {
@@ -1132,7 +1201,7 @@ class Component extends DCLogic {
     });
 
     if (!this._stats || this._stats.rev !== s.rev || this._stats.pending !== s.pending) this._stats = { rev: s.rev, pending: s.pending, ...this.calcStats(s, fmt) };
-    const { checked, total, pct, statCards, floorProgress, workProgress } = this._stats;
+    const { checked, total, pct, statCards, floorProgress, workProgress, latest } = this._stats;
     const floorNum = f => this.floorNum(f);
 
     // ---- list ----
@@ -1150,7 +1219,7 @@ class Component extends DCLogic {
       });
     }
     const listTotal = filtered.length;
-    const visibleList = filtered.slice(0, s.listLimit).map(a => {
+    const toRow = a => {
       const st = this.effStatus(a.code);
       const meta = st ? (STATUS[st] || { bg: '#eef1f5', color: '#6b7688', short: st }) : null;
       return {
@@ -1158,10 +1227,13 @@ class Component extends DCLogic {
         srcLabel: [a._floor, this.clean(a.srcDept)].filter(Boolean).join(' · ') || '—',
         badge: meta ? meta.short : 'ยังไม่ตรวจ',
         badgeBg: meta ? meta.bg : '#eef1f5',
-        badgeColor: meta ? meta.color : '#94a3b8',
+        badgeColor: meta ? meta.color : '#94a3b8', badgeInk: meta ? (meta.ink || meta.color) : '#55666f',
+        ...(s.isPc ? this.rowExtra(a) : null),
         onOpen: () => this.openDetail(a),
       };
-    });
+    };
+    const visibleList = filtered.slice(0, s.listLimit).map(toRow);
+    const latestRows = s.isPc && s.view === 'scan' ? latest.map(toRow) : [];
     const statusFilterDefs = [['all', 'ทั้งหมด'], ['unchecked', 'ยังไม่ตรวจ'], ['checked', 'ตรวจแล้ว'], ['notfound', 'ไม่พบ']];
     const statusFilters = statusFilterDefs.map(([id, label]) => {
       const active = s.filterStatus === id;
@@ -1271,7 +1343,7 @@ class Component extends DCLogic {
       imgEl: (cur && s.imgStatus === 'ok' && s.imgUrl) ? React.createElement('img', { src: s.imgUrl, alt: 'รูปครุภัณฑ์กลุ่ม ' + this.imgCodeFor(cur.name) }) : null,
       imgZoom: s.zoomed && s.imgUrl ? React.createElement('img', { src: s.imgUrl, alt: '' }) : null,
       zoomed: !!s.zoomed, onZoom: e => { e.stopPropagation(); this.setState({ zoomed: true }); }, onZoomClose: () => this.setState({ zoomed: false }),
-      shellClass: ready ? 'shell on' : 'shell', dlgClass: s.infoOpen ? 'dlg dlg-open' : 'dlg',
+      latestRows, showLatest: latestRows.length > 0, isPc: !!s.isPc, isSmall: !s.isPc, shellClass: ready ? 'shell on' : 'shell', dlgClass: s.infoOpen ? 'dlg dlg-open' : 'dlg',
       onToggleInfo: () => this.setState({ infoOpen: !s.infoOpen }),
       onBackdrop: () => { if (!this._draftTouched) this.closeDetail(); },   // แก้ค้างอยู่ แตะพลาดนอกหน้าต่างจะไม่ปิด
       onSelectAll: e => e.target.select(), curPrevLabel,

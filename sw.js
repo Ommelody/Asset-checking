@@ -2,7 +2,7 @@
    หน้าแอป: network-first, ไฟล์ประกอบ: cache-first, คำขอไป Supabase: ไม่แตะเลย
    แก้ไฟล์ใน vendor/ icons/ data/ หรือ support.js แล้วต้องเปลี่ยนเลข CACHE */
 const PREFIX = 'asset-checking-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const SHELL = [
   './', './index.html', './manifest.json', './support.js',
   './vendor/react.production.min.js', './vendor/react-dom.production.min.js', './vendor/jsQR.js',
@@ -35,13 +35,13 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  if (url.hostname.endsWith('supabase.co')) return;
+  if (url.hostname.endsWith('supabase.co') || url.pathname.endsWith('/version.json')) return;
 
   // หน้าแอป: network-first เผื่อมีเวอร์ชันใหม่ ถ้าออฟไลน์ใช้ของในแคช
   const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isDoc) {
     e.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => { const copy = res.clone(); if (res.ok) caches.open(CACHE).then((c) => c.put(req, copy)); return res; })
         .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
     );
