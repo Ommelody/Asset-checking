@@ -75,6 +75,91 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes riseIn { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
     @keyframes pulseRing { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+    /* ===== โครงหน้าจอ: มือถือ (ฐาน) / แท็บเล็ต ≥700px / PC ≥1100px ===== */
+    .shell { width: 100%; min-height: 100vh; min-height: 100dvh; background: #f1f4f7; position: relative; display: flex; flex-direction: column; }
+    .page { padding: 15px 15px 104px; }
+    .cam { position: relative; width: 100%; height: clamp(170px, 34dvh, 380px); border-radius: 22px; overflow: hidden; background: #08161a; display: flex; align-items: center; justify-content: center; }
+    .nav { position: sticky; bottom: 0; z-index: 30; background: rgba(255,255,255,.95); box-shadow: 0 -1px 0 #e2e8ec, 0 -8px 24px rgba(15,28,34,.05); display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+    .nav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 6px; border-radius: 13px; font-size: 11px; font-weight: 700; }
+    .cards { margin-top: 9px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #5eb8ae; outline-offset: 1px; }
+
+    /* ===== หน้าต่างบันทึก: ทุกอย่างอยู่ในจอเดียว ===== */
+    .dlg-back { position: fixed; inset: 0; z-index: 50; background: rgba(13,20,33,.5); display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
+    .dlg { width: 100%; max-height: 100vh; max-height: 100dvh; background: #f1f4f7; border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden; animation: pop .18s ease-out; }
+    .dlg-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 13px 14px 9px; }
+    .dlg-code { font-size: 17px; font-weight: 700; color: #0b1c22; overflow-wrap: anywhere; line-height: 1.25; }
+    .dlg-name { font-size: 13.5px; color: #44555e; margin-top: 2px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .dlg-x { flex: none; width: 44px; height: 44px; margin: -4px -4px 0 0; border-radius: 50%; background: #e1e8ec; color: #44555e; font-size: 23px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+    .dlg-prev { flex: none; margin: 0 14px 8px; padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+    .dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 14px; display: grid; gap: 10px; align-content: start; }
+    .dlg-info { min-width: 0; background: #fff; border-radius: 14px; padding: 8px 12px; display: flex; gap: 12px; align-items: flex-start; }
+    .dlg-photo { flex: none; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: #fff; padding: 0; border: 1px solid #dde4ea !important; }
+    .dlg-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .dlg-rows { flex: 1; min-width: 0; }
+    .dlg-row { display: flex; gap: 8px; padding: 3px 0; font-size: 13px; line-height: 1.45; }
+    .dlg-row > span:first-child { flex: none; width: 66px; color: #64757f; }
+    .dlg-row > span:last-child { flex: 1; min-width: 0; color: #1d2b33; font-weight: 500; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+    .dlg-open .dlg-row > span:last-child, .dlg-open .dlg-name { -webkit-line-clamp: 8; }
+    .dlg-form { min-width: 0; display: grid; gap: 10px; align-content: start; }
+    .dlg-status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .dlg-status button { min-height: 58px; padding: 7px 4px; border-radius: 14px; font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+    .dlg-status small { display: block; font-size: 11.5px; font-weight: 600; }
+    .dlg-loc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .dlg-loc label { min-width: 0; font-size: 12.5px; color: #55666f; font-weight: 600; }
+    .dlg-loc .full { grid-column: 1 / -1; }
+    .dlg-loc input, .dlg-loc select { display: block; width: 100%; height: 44px; margin-top: 3px; padding: 0 11px; border-radius: 11px; border: 1.5px solid #cfd9df; font-size: 16px; background: #fff; color: #16232b; text-overflow: ellipsis; }
+    .dlg-foot { flex: none; padding: 11px 14px calc(13px + env(safe-area-inset-bottom)); }
+    .dlg-foot button { width: 100%; height: 52px; border-radius: 15px; font-size: 16px; font-weight: 700; color: #fff; }
+    .zoom { position: fixed; inset: 0; z-index: 70; background: rgba(8,14,20,.88); display: flex; align-items: center; justify-content: center; padding: 20px; border: 0; width: 100%; }
+    .zoom img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 12px; }
+
+    @media (max-height: 600px) {   /* จอเตี้ย เช่น มือถือรุ่นเล็กที่มีแถบเบราว์เซอร์ */
+      .dlg-head { padding: 9px 14px 6px; } .dlg-name { -webkit-line-clamp: 1; } .dlg-body, .dlg-form { gap: 7px; }
+      .dlg-photo { width: 62px; height: 62px; } .dlg-info { padding: 5px 11px; } .dlg-row { padding: 1px 0; }
+      .dlg-status button { min-height: 48px; } .dlg-loc { gap: 5px 8px; } .dlg-loc input, .dlg-loc select { height: 40px; margin-top: 1px; }
+      .dlg-foot { padding: 7px 14px calc(8px + env(safe-area-inset-bottom)); } .dlg-foot button { height: 46px; }
+    }
+    @media (min-width: 700px) {
+      .page { padding: 20px 24px 112px; }
+      .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+      .two > * { margin-top: 0 !important; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .stats { grid-template-columns: repeat(4, 1fr); }
+      .filters { display: flex; align-items: center; gap: 12px; margin-top: 11px; }
+      .filters > * { margin-top: 0 !important; } .filters > :last-child { flex: 1; min-width: 180px; }
+      .dlg-back { align-items: center; padding: 16px; }
+      .dlg { width: min(100%, 820px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 22px; box-shadow: 0 24px 70px rgba(8,20,26,.35); }
+      .dlg-head { padding: 16px 20px 10px; } .dlg-code { font-size: 20px; } .dlg-name { font-size: 15px; }
+      .dlg-prev { margin: 0 20px 10px; }
+      .dlg-body { padding: 0 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+      .dlg-info { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px; }
+      .dlg-photo { width: 100%; height: clamp(90px, 24dvh, 220px); }
+      .dlg-row { font-size: 14px; padding: 4px 0; } .dlg-row > span:first-child { width: 78px; }
+      .dlg-row > span:last-child { -webkit-line-clamp: 3; }
+      .dlg-status button { min-height: 64px; font-size: 15px; }
+      .dlg-foot { padding: 14px 20px 18px; }
+    }
+    @media (min-width: 700px) and (max-height: 600px) {
+      .dlg-back { padding: 6px; } .dlg { max-height: calc(100dvh - 12px); }
+      .dlg-head { padding: 9px 16px 5px; } .dlg-prev { margin: 0 16px 6px; padding: 4px 10px; } .dlg-body { padding: 0 16px; }
+      .dlg-info { flex-direction: row; } .dlg-photo { width: 84px; height: 84px; } .dlg-row > span:last-child { -webkit-line-clamp: 2; }
+      .dlg-status button { min-height: 48px; } .dlg-foot { padding: 7px 16px 8px; }
+    }
+    @media (min-width: 1100px) {
+      .shell.on { display: grid; grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: auto 1fr; }
+      .shell.on > header { grid-column: 1 / -1; border-radius: 0 !important; }
+      .shell.on > main { grid-column: 2; grid-row: 2; }
+      .shell.on > .nav { grid-column: 1; grid-row: 2; position: sticky; top: 76px; bottom: auto; align-self: start; height: calc(100vh - 76px); display: flex; flex-direction: column; gap: 6px; padding: 18px 12px; box-shadow: 1px 0 0 #dfe6ea; background: #fff; }
+      .shell.on > .nav button { flex-direction: row; gap: 12px; padding: 12px 14px; font-size: 14.5px; }
+      .page { padding: 24px 28px 40px; max-width: 1360px; margin: 0 auto; }
+      .cam { height: clamp(240px, 46vh, 460px); }
+      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dlg { width: min(100%, 960px); }
+    }
+    @media (prefers-reduced-motion: reduce) { .dlg, .dlg-back { animation: none; } }
     /* ซ่อนแถบ error overlay ของตัวแพ็กไฟล์ (bundle) ไม่ให้บังปุ่มบันทึก */
     #__bundler_err, #__bundler_loading { display: none !important; }
   </style>
@@ -89,8 +174,8 @@
     </g>
   </svg>
 </template>
-<div style="min-height: 100vh; display: flex; justify-content: center; background: radial-gradient(1200px 600px at 50% -10%, #f0f4f6, #dfe6ec 70%);">
-  <div style="width: 100%; max-width: 640px; min-height: 100vh; background: #f1f4f7; position: relative; display: flex; flex-direction: column; box-shadow: 0 0 0 1px rgba(15,28,34,.05), 0 24px 70px rgba(15,28,34,.13);">
+<div>
+  <div class="{{ shellClass }}">
 
     <!-- ===== Header ===== -->
     <header style="position: sticky; top: 0; z-index: 30; background: linear-gradient(135deg, #0f766e 0%, #0b5e57 100%); padding: 15px 18px 17px; border-radius: 0 0 20px 20px; box-shadow: 0 6px 22px rgba(11,94,87,.22);">
@@ -125,7 +210,7 @@
 
       <!-- ===================== LOGIN ===================== -->
       <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
-      <div style="padding: 28px 18px 60px;">
+      <div style="padding: 28px 18px 60px; max-width: 476px; margin: 0 auto;">
         <form onSubmit="{{ onLogin }}" style="background: #fff; border-radius: 20px; padding: 22px 20px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 8px 26px rgba(15,28,34,.07);">
           <div style="font-size: 18px; font-weight: 700; color: #16232b;">เข้าใช้งาน</div>
           <div style="font-size: 13px; color: #5c6c76; margin-top: 4px; line-height: 1.55;">{{ loginHint }}</div>
@@ -146,13 +231,14 @@
       </sc-if>
 
       <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
-      <div style="padding: 15px 15px 104px;">
+      <div class="page">
 
         <!-- ===================== SCAN VIEW ===================== -->
         <sc-if value="{{ isScan }}" hint-placeholder-val="{{ true }}">
-        <div>
+        <div class="two">
+          <div>
           <!-- camera frame -->
-          <div style="position: relative; width: 100%; aspect-ratio: 4/3; max-height: 380px; border-radius: 22px; overflow: hidden; background: #08161a; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 26px rgba(15,28,34,.16);">
+          <div class="cam">
             <video ref="{{ videoRef }}" playsinline muted style="width: 100%; height: 100%; object-fit: cover; display: {{ videoDisplay }};"></video>
             <canvas ref="{{ canvasRef }}" style="display: none;"></canvas>
 
@@ -192,14 +278,16 @@
             </button>
           </div>
 
+          </div>
+          <div style="margin-top: 12px;">
           <!-- manual entry -->
-          <div style="margin-top: 12px; background: #fff; border-radius: 17px; padding: 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 16px rgba(15,28,34,.05);">
+          <div style="background: #fff; border-radius: 17px; padding: 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 16px rgba(15,28,34,.05);">
             <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 9px;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"><path d="M4 7v10M8 7v10M12 7v10M16 7v10M20 7v10"/></svg>
-              <div style="font-size: 12px; font-weight: 700; color: #55666f; white-space: nowrap;">หรือยิงบาร์โค้ด / พิมพ์รหัสเอง</div>
+              <div style="font-size: 12px; font-weight: 700; color: #55666f; white-space: nowrap;">ยิงบาร์โค้ด หรือพิมพ์ค้นหา</div>
             </div>
             <form onSubmit="{{ onManualSubmit }}" style="display: flex; gap: 8px;">
-              <input ref="{{ manualRef }}" value="{{ manualCode }}" onChange="{{ onManualChange }}" placeholder="เช่น 25-8090140001-0006" class="mono" style="flex: 1; min-width: 0; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 14px; background: #f7f9fb; color: #16232b;">
+              <input ref="{{ manualRef }}" value="{{ manualCode }}" onChange="{{ onManualChange }}" placeholder="รหัส เลขท้าย หรือชื่อ" enterkeyhint="search" style="flex: 1; min-width: 0; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 16px; background: #f7f9fb; color: #16232b;">
               <button type="submit" style="padding: 0 20px; border-radius: 13px; background: #0f766e; color: #fff; font-weight: 700; font-size: 14px;">ค้นหา</button>
             </form>
           </div>
@@ -228,6 +316,7 @@
           <sc-if value="{{ noRecent }}" hint-placeholder-val="{{ true }}">
             <div style="margin-top: 9px; padding: 26px; text-align: center; color: #a9b6bf; font-size: 12.5px; background: #fff; border-radius: 15px; box-shadow: inset 0 0 0 1.5px #e6ebef;">ยังไม่มีรายการที่สแกน</div>
           </sc-if>
+          </div>
         </div>
         </sc-if>
 
@@ -239,6 +328,7 @@
             <input value="{{ searchTerm }}" onChange="{{ onSearchChange }}" placeholder="ค้นหารหัส หรือชื่อทรัพย์สิน" style="width: 100%; padding: 14px 14px 14px 40px; border-radius: 15px; border: none; font-size: 14px; background: #fff; color: #16232b; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
           </div>
 
+          <div class="filters">
           <div style="display: flex; gap: 7px; margin-top: 11px; overflow-x: auto; padding-bottom: 3px;">
             <sc-for list="{{ statusFilters }}" as="f" hint-placeholder-count="4">
               <button onClick="{{ f.onClick }}" style="white-space: nowrap; padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: {{ f.bg }}; color: {{ f.color }}; box-shadow: inset 0 0 0 1.5px {{ f.border }};">{{ f.label }}</button>
@@ -251,10 +341,11 @@
               <sc-for list="{{ floorFilterOpts }}" as="fl" hint-placeholder-count="0"><option value="{{ fl }}">{{ fl }}</option></sc-for>
             </select>
           </div>
+          </div>
 
           <div style="margin-top: 12px; font-size: 12px; color: #8695a0; font-weight: 600;">พบ {{ listCountLabel }} รายการ</div>
 
-          <div style="margin-top: 9px; display: flex; flex-direction: column; gap: 8px;">
+          <div class="cards">
             <sc-for list="{{ visibleList }}" as="it" hint-placeholder-count="6">
               <button onClick="{{ it.onOpen }}" style="text-align: left; display: flex; align-items: center; gap: 11px; background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
                 <span style="width: 3px; align-self: stretch; border-radius: 999px; background: {{ it.badgeColor }}; flex-shrink: 0;"></span>
@@ -291,7 +382,7 @@
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;">
+          <div class="stats">
             <sc-for list="{{ statCards }}" as="s" hint-placeholder-count="4">
               <div style="background: #fff; border-radius: 15px; padding: 14px 15px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
                 <div style="display: flex; align-items: center; gap: 7px;">
@@ -303,7 +394,9 @@
             </sc-for>
           </div>
 
-          <div style="margin-top: 20px; display: flex; align-items: center; gap: 8px;">
+          <div class="two" style="margin-top: 20px;">
+          <div>
+          <div style="display: flex; align-items: center; gap: 8px;">
             <span style="width: 3px; height: 15px; border-radius: 999px; background: #0f766e;"></span>
             <div style="font-size: 13px; font-weight: 700; color: #2b3b44;">ความคืบหน้าตามชั้น (ที่ตั้งเดิม)</div>
           </div>
@@ -321,7 +414,9 @@
             </sc-for>
           </div>
 
-          <div style="margin-top: 20px; display: flex; align-items: center; gap: 8px;">
+          </div>
+          <div style="margin-top: 20px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
             <span style="width: 3px; height: 15px; border-radius: 999px; background: #7c4ddb;"></span>
             <div style="font-size: 13px; font-weight: 700; color: #2b3b44;">ความคืบหน้าตามประเภทงาน</div>
           </div>
@@ -338,10 +433,12 @@
               </div>
             </sc-for>
           </div>
+          </div>
+          </div>
         </div>
         </sc-if>
         <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
-        <div>
+        <div class="two set">
           <div style="background: #fff; border-radius: 17px; padding: 17px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
             <div style="font-size: 14px; font-weight: 700; color: #223038;">ผู้ตรวจ</div>
             <div style="display: flex; align-items: center; gap: 12px; margin-top: 9px;">
@@ -385,104 +482,74 @@
 
     <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
     <!-- ===== Bottom Nav ===== -->
-    <nav style="position: sticky; bottom: 0; z-index: 30; background: rgba(255,255,255,.93); backdrop-filter: blur(14px); box-shadow: 0 -1px 0 #e2e8ec, 0 -8px 24px rgba(15,28,34,.05); display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));">
+    <nav class="nav">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="4">
-        <button onClick="{{ n.onClick }}" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 6px; color: {{ n.color }}; background: {{ n.bg }}; border-radius: 13px; transition: background .18s;">
+        <button onClick="{{ n.onClick }}" style="color: {{ n.color }}; background: {{ n.bg }};">
           <span style="position: relative; display: flex;" dangerouslySetInnerHTML="{{ n.icon }}"></span>
-          <span style="font-size: 10.5px; font-weight: 700;">{{ n.label }}</span>
+          <span>{{ n.label }}</span>
         </button>
       </sc-for>
     </nav>
     </sc-if>
 
-    <!-- ===== Detail Bottom Sheet ===== -->
+    <!-- ===== หน้าต่างบันทึกผล ===== -->
     <sc-if value="{{ hasCurrent }}" hint-placeholder-val="{{ false }}">
-      <div onClick="{{ onCloseDetail }}" style="position: fixed; inset: 0; z-index: 50; background: rgba(13,20,33,.45); display: flex; align-items: flex-end; justify-content: center; animation: fade .2s;">
-        <div onClick="{{ stopProp }}" style="width: 100%; max-width: 640px; max-height: 93vh; overflow-y: auto; background: #f1f4f7; border-radius: 26px 26px 0 0; animation: sheetUp .3s cubic-bezier(.2,.8,.2,1);">
-          <div style="position: sticky; top: 0; background: #f1f4f7; padding: 12px 18px 10px; z-index: 2;">
-            <div style="width: 42px; height: 5px; border-radius: 999px; background: #cdd7dd; margin: 0 auto 13px;"></div>
-            <div style="display: flex; align-items: flex-start; gap: 11px;">
-              <div style="flex: 1; min-width: 0;">
-                <div class="mono" style="font-size: 17px; font-weight: 700; color: #0b1c22; word-break: break-all; letter-spacing: -.2px;">{{ cur.code }}</div>
-                <div style="font-size: 13.5px; color: #55666f; margin-top: 3px; line-height: 1.4;">{{ cur.name }}</div>
-              </div>
-              <button onClick="{{ onCloseDetail }}" style="flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: #e4eaee; color: #55666f; font-size: 19px; display: flex; align-items: center; justify-content: center;">×</button>
+      <div class="dlg-back" onClick="{{ onBackdrop }}">
+        <div class="{{ dlgClass }}" role="dialog" aria-modal="true" aria-label="บันทึกผลตรวจนับ" onClick="{{ stopProp }}">
+          <div class="dlg-head">
+            <div style="flex: 1; min-width: 0;">
+              <div class="mono dlg-code">{{ cur.code }}</div>
+              <div class="dlg-name">{{ cur.name }}</div>
             </div>
-            <sc-if value="{{ curAlreadyChecked }}" hint-placeholder-val="{{ false }}">
-              <div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; background: {{ curPrevBg }}; color: {{ curPrevColor }}; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.86l-8.5 14.7A1.5 1.5 0 0 0 3.1 21h17.8a1.5 1.5 0 0 0 1.3-2.44l-8.5-14.7a1.5 1.5 0 0 0-2.6 0z"></path></svg>
-                เคยตรวจแล้ว: {{ curPrevStatus }} — บันทึกใหม่จะเขียนทับ
-              </div>
-            </sc-if>
+            <button class="dlg-x" onClick="{{ onCloseDetail }}" aria-label="ปิด">×</button>
           </div>
-
-          <div style="padding: 4px 18px 0;">
-            <!-- asset photo -->
-            <sc-if value="{{ imgTry }}" hint-placeholder-val="{{ false }}">
-              <div style="position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #11161f; margin-bottom: 10px; display: {{ imgBoxDisplay }};">
-                {{ imgEl }}
-                <span style="position: absolute; left: 8px; bottom: 8px; background: rgba(13,20,33,.72); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px;">รูปกลุ่ม {{ imgCodeLabel }}</span>
+          <sc-if value="{{ curAlreadyChecked }}" hint-placeholder-val="{{ false }}">
+            <div class="dlg-prev" style="background: {{ curPrevBg }}; color: {{ curPrevColor }};">{{ curPrevLabel }}</div>
+          </sc-if>
+          <div class="dlg-body">
+            <div class="dlg-info" onClick="{{ onToggleInfo }}">
+              <sc-if value="{{ imgTry }}" hint-placeholder-val="{{ false }}">
+                <button class="dlg-photo" onClick="{{ onZoom }}" aria-label="ขยายรูป">{{ imgEl }}</button>
+              </sc-if>
+              <div class="dlg-rows">
+                <sc-for list="{{ detailFields }}" as="d" hint-placeholder-count="4">
+                  <div class="dlg-row" title="{{ d.value }}"><span>{{ d.label }}</span><span>{{ d.value }}</span></div>
+                </sc-for>
               </div>
-            </sc-if>
-            <!-- detail fields -->
-            <div style="background: #fff; border-radius: 16px; padding: 4px 15px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
-              <sc-for list="{{ detailFields }}" as="d" hint-placeholder-count="4">
-                <div style="display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid {{ d.border }};">
-                  <span style="flex-shrink: 0; width: 94px; font-size: 12.5px; color: #90a0aa; font-weight: 600;">{{ d.label }}</span>
-                  <span style="flex: 1; font-size: 13.5px; color: #223038; font-weight: 500; word-break: break-word; line-height: 1.45;">{{ d.value }}</span>
-                </div>
-              </sc-for>
             </div>
-
-            <!-- status buttons -->
-            <div style="margin-top: 18px; display: flex; align-items: center; gap: 8px;">
-              <span style="width: 3px; height: 15px; border-radius: 999px; background: #0f766e;"></span>
-              <div style="font-size: 13px; font-weight: 700; color: #2b3b44;">อัปเดตสถานะสติกเกอร์</div>
+            <div class="dlg-form">
+              <div class="dlg-status">
+                <sc-for list="{{ statusOptions }}" as="o" hint-placeholder-count="3">
+                  <button onClick="{{ o.onClick }}" aria-pressed="{{ o.pressed }}" style="background: {{ o.bg }}; color: {{ o.textColor }}; box-shadow: inset 0 0 0 {{ o.bw }} {{ o.border }};"><small>{{ o.top }}</small>{{ o.main }}</button>
+                </sc-for>
+              </div>
+              <div class="dlg-loc">
+                <label class="full">แผนก
+                  <input value="{{ draftDept }}" onChange="{{ onDraftDept }}" onFocus="{{ onSelectAll }}" list="dl-depts" placeholder="เลือกหรือพิมพ์" autocomplete="off">
+                </label>
+                <label>ชั้น
+                  <select value="{{ draftFloor }}" onChange="{{ onDraftFloor }}">
+                    <option value="">ไม่ระบุ</option>
+                    <sc-for list="{{ floorChoices }}" as="fl" hint-placeholder-count="0"><option value="{{ fl }}">{{ fl }}</option></sc-for>
+                  </select>
+                </label>
+                <label>ห้อง
+                  <input value="{{ draftRoom }}" onChange="{{ onDraftRoom }}" onFocus="{{ onSelectAll }}" list="dl-rooms" placeholder="เลือกหรือพิมพ์" autocomplete="off">
+                </label>
+              </div>
             </div>
-            <div style="margin-top: 9px; display: flex; flex-direction: column; gap: 8px;">
-              <sc-for list="{{ statusOptions }}" as="o" hint-placeholder-count="3">
-                <button onClick="{{ o.onClick }}" style="display: flex; align-items: center; gap: 12px; padding: 15px 15px; border-radius: 15px; background: {{ o.bg }}; box-shadow: inset 0 0 0 2px {{ o.border }}; text-align: left;">
-                  <span style="width: 23px; height: 23px; border-radius: 50%; box-shadow: inset 0 0 0 2px {{ o.dot }}; background: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
-                    <span style="width: 11px; height: 11px; border-radius: 50%; background: {{ o.innerDot }};"></span>
-                  </span>
-                  <span style="font-size: 14.5px; font-weight: 700; color: {{ o.textColor }};">{{ o.label }}</span>
-                </button>
-              </sc-for>
-            </div>
-
-            <!-- location -->
-            <div style="margin-top: 18px; display: flex; align-items: center; gap: 8px;">
-              <span style="width: 3px; height: 15px; border-radius: 999px; background: #0f766e;"></span>
-              <div style="font-size: 13px; font-weight: 700; color: #2b3b44;">อัปเดตที่ตั้ง</div>
-            </div>
-            <div style="margin-top: 9px; background: #fff; border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
-              <label style="display: block;">
-                <span style="font-size: 12px; color: #8695a0; font-weight: 600;">ชั้น</span>
-                <input value="{{ draftFloor }}" onChange="{{ onDraftFloor }}" list="dl-floors" placeholder="เลือกหรือพิมพ์" style="width: 100%; margin-top: 5px; padding: 12px 13px; border-radius: 12px; border: 1.5px solid #dde4ea; font-size: 14px; background: #f7f9fb; color: #16232b;">
-              </label>
-              <label style="display: block;">
-                <span style="font-size: 12px; color: #8695a0; font-weight: 600;">แผนก</span>
-                <input value="{{ draftDept }}" onChange="{{ onDraftDept }}" list="dl-depts" placeholder="เลือกหรือพิมพ์" style="width: 100%; margin-top: 5px; padding: 12px 13px; border-radius: 12px; border: 1.5px solid #dde4ea; font-size: 14px; background: #f7f9fb; color: #16232b;">
-              </label>
-              <label style="display: block;">
-                <span style="font-size: 12px; color: #8695a0; font-weight: 600;">ห้อง</span>
-                <input value="{{ draftRoom }}" onChange="{{ onDraftRoom }}" list="dl-rooms" placeholder="เลือกหรือพิมพ์" style="width: 100%; margin-top: 5px; padding: 12px 13px; border-radius: 12px; border: 1.5px solid #dde4ea; font-size: 14px; background: #f7f9fb; color: #16232b;">
-              </label>
-            </div>
-
-            <div style="height: 16px;"></div>
           </div>
-
-          <!-- save bar -->
-          <div style="position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(241,244,247,0), #f1f4f7 30%); padding: 16px 18px calc(17px + env(safe-area-inset-bottom));">
-            <button onClick="{{ onSaveCurrent }}" style="width: 100%; padding: 16px; border-radius: 16px; font-size: 15.5px; font-weight: 700; color: #fff; background: {{ saveBtnBg }}; opacity: {{ saveBtnOpacity }}; box-shadow: 0 6px 18px rgba(15,118,110,.28);">{{ saveBtnLabel }}</button>
+          <div class="dlg-foot">
+            <button onClick="{{ onSaveCurrent }}" style="background: {{ saveBtnBg }};">{{ saveBtnLabel }}</button>
           </div>
         </div>
       </div>
+      <sc-if value="{{ zoomed }}" hint-placeholder-val="{{ false }}">
+        <button class="zoom" onClick="{{ onZoomClose }}" aria-label="ปิดรูป">{{ imgZoom }}</button>
+      </sc-if>
     </sc-if>
 
     <!-- datalists -->
-    <datalist id="dl-floors"><sc-for list="{{ floorOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o }}"></option></sc-for></datalist>
     <datalist id="dl-depts"><sc-for list="{{ deptOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o }}"></option></sc-for></datalist>
     <datalist id="dl-rooms"><sc-for list="{{ roomOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o }}"></option></sc-for></datalist>
 
@@ -498,9 +565,9 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 const STATUS = {
-  'ติดแล้ว พื้นผิวปกติ': { color: '#16a34a', bg: '#dcfce7', short: 'ปกติ' },
-  'ติดแล้ว พิ้นผิวโลหะ': { color: '#2563eb', bg: '#dbeafe', short: 'โลหะ' },
-  'ไม่พบ':              { color: '#dc2626', bg: '#fee2e2', short: 'ไม่พบ' },
+  'ติดแล้ว พื้นผิวปกติ': { color: '#16a34a', bg: '#dcfce7', ink: '#166534', short: 'ปกติ' },
+  'ติดแล้ว พิ้นผิวโลหะ': { color: '#2563eb', bg: '#dbeafe', ink: '#1e40af', short: 'โลหะ' },
+  'ไม่พบ':              { color: '#dc2626', bg: '#fee2e2', ink: '#991b1b', short: 'ไม่พบ' },
 };
 const STATUS_ORDER = ['ติดแล้ว พื้นผิวปกติ', 'ติดแล้ว พิ้นผิวโลหะ', 'ไม่พบ'];
 // ===== การเชื่อมต่อ Supabase (anon key เป็นคีย์สาธารณะ ข้อมูลเปิดได้เมื่อมี PIN เท่านั้น) =====
@@ -620,11 +687,14 @@ class Component extends DCLogic {
     this._onWake = () => { if (!document.hidden) this.sync(true); };
     document.addEventListener('visibilitychange', this._onWake);
     window.addEventListener('online', this._onWake);
+    this._onKey = e => { if (e.key !== 'Escape' || !this.state.current) return; if (this.state.zoomed) this.setState({ zoomed: false }); else this.closeDetail(); };
+    document.addEventListener('keydown', this._onKey);
     this._poll = setInterval(this._onWake, POLL_MS);
     this.boot(session);
   }
   componentWillUnmount() {
     this.stopCamera(); clearInterval(this._poll);
+    document.removeEventListener('keydown', this._onKey);
     document.removeEventListener('visibilitychange', this._onWake);
     window.removeEventListener('online', this._onWake);
   }
@@ -814,13 +884,17 @@ class Component extends DCLogic {
   }
 
   // ---------- lookup / detail ----------
-  async lookup(raw) {
-    const asset = this.findAsset(raw);
+  async lookup(raw, typed) {
+    let asset = this.findAsset(raw);
+    if (!asset && typed && raw.length >= 3) {      // พิมพ์มาไม่ครบ: เจอรายการเดียวเปิดเลย เจอหลายรายการให้เลือก
+      const t = raw.toUpperCase(), hits = [];
+      for (const a of this.state.assets) { if (a._find.includes(t)) { hits.push(a); if (hits.length > 1) break; } }
+      if (hits.length === 1) asset = hits[0];
+      else if (hits.length) { this.stopCamera(); this.setState({ view: 'list', searchTerm: raw, filterStatus: 'all', filterFloor: '', listLimit: 50 }); window.scrollTo(0, 0); return; }
+    }
     if (asset) {
-      const already = !!this.effStatus(asset.code);
       this.beep(true);
       if (!this.state.continuous) this.stopCamera();   // เจอแล้วปิดกล้องทันที (ยกเว้นโหมดสแกนต่อเนื่อง)
-      if (already) this.showToast('info', 'รายการนี้ตรวจแล้ว — เปิดเพื่อแก้ไข', 1800);
       this.openDetail(asset);
       this.pushRecent({ code: asset.code, found: true });
       return;
@@ -854,7 +928,7 @@ class Component extends DCLogic {
   openDetail(asset) {
     asset = this.index.get(this.norm(asset.code)) || asset;
     this._draftTouched = false;
-    this.setState({ current: asset, draft: this.draftFor(asset), imgUrl: '', imgStatus: this.imgCodeFor(asset.name) ? 'loading' : 'none' });
+    this.setState({ current: asset, draft: this.draftFor(asset), zoomed: false, infoOpen: false, imgUrl: '', imgStatus: this.imgCodeFor(asset.name) ? 'loading' : 'none' });
     const ic = this.imgCodeFor(asset.name);
     if (ic) this.resolveImage(ic);
     this.sync(true);
@@ -1029,6 +1103,7 @@ class Component extends DCLogic {
     })).sort((a, b) => b.rawTotal - a.rawTotal);
     return { checked, total, pct, statCards, floorProgress, workProgress };
   }
+  componentDidUpdate() { document.body.style.overflow = this.state.current ? 'hidden' : ''; }
   renderVals() {
     const s = this.state;
     const fmt = n => n.toLocaleString('en-US');
@@ -1050,7 +1125,7 @@ class Component extends DCLogic {
       const active = s.view === id;
       return {
         label, icon: { __html: ICONS[ic] },
-        color: active ? '#0f766e' : '#95a5af',
+        color: active ? '#0f766e' : '#5c6c76',
         bg: active ? '#e2f0ee' : 'transparent',
         onClick: () => { if (id !== 'scan' && s.cameraOn) this.stopCamera(); this.setState({ view: id }); if (id === 'scan') this.focusSearch(); },
       };
@@ -1113,28 +1188,25 @@ class Component extends DCLogic {
     // ---- detail ----
     const cur = s.current;
     const d = s.draft || {};
-    let detailFields = [], statusOptions = [], curAlreadyChecked = false, curPrevStatus = '', curPrevBg = '', curPrevColor = '';
+    let detailFields = [], statusOptions = [], curAlreadyChecked = false, curPrevLabel = '', curPrevStatus = '', curPrevBg = '', curPrevColor = '';
     let saveBtnBg = '#0f766e', saveBtnLabel = 'บันทึกผลการตรวจ', saveBtnOpacity = 1;
     if (cur) {
       const g = v => this.clean(v);
       const f = [
-        ['รหัสครุภัณฑ์', cur.code], ['ชื่อทรัพย์สิน', g(cur.name)], ['หมายเหตุ', g(cur.note)],
-        ['ที่ตั้งเดิม', g(cur.origLoc)], ['New! Location', g(cur.placeLoc)], ['ประเภทงาน', g(cur.workType)],
+        ['ที่ตั้งใหม่', g(cur.placeLoc)], ['ที่ตั้งเดิม', g(cur.origLoc)], ['หมายเหตุ', g(cur.note)], ['ประเภท', g(cur.workType)],
       ];
-      const pend = s.pending[this.norm(cur.code)];
-      if (pend) f.push(['ตรวจล่าสุด', pend.by + ' · ' + this.when(pend.at) + ' (รอส่ง)']);
-      else if (cur.by) f.push(['ตรวจล่าสุด', cur.by + ' · ' + this.when(cur.at)]);
+      const pend = s.pending[this.norm(cur.code)], last = pend || (cur.by ? cur : null);
       detailFields = f.map((x, i) => ({ label: x[0], value: x[1] ? x[1] : '—', border: i === f.length - 1 ? 'transparent' : '#f0f2f5' }));
       statusOptions = STATUS_ORDER.map(st => {
         const m = STATUS[st]; const sel = d.status === st;
-        return { label: st, onClick: () => this.setDraftStatus(st),
-          border: sel ? m.color : '#e6ebef', bg: sel ? m.bg : '#fff',
-          dot: sel ? m.color : '#c3ced6', dotFill: '#fff', innerDot: sel ? m.color : 'transparent',
-          textColor: sel ? m.color : '#33454e' };
+        return { onClick: () => this.setDraftStatus(st), pressed: sel ? 'true' : 'false',
+          top: st === 'ไม่พบ' ? 'หาแล้ว' : 'ติดแล้ว', main: st === 'ไม่พบ' ? 'ไม่พบ' : 'ผิว' + m.short,
+          border: sel ? m.color : '#cfd9df', bw: sel ? '2.5px' : '1.5px', bg: sel ? m.bg : '#fff', textColor: sel ? m.ink : '#33454e' };
       });
       const prev = this.effStatus(cur.code);
-      if (prev) { curAlreadyChecked = true; curPrevStatus = prev; const pm = STATUS[prev] || {}; curPrevBg = pm.bg || '#fff3da'; curPrevColor = pm.color || '#a06a00'; }
-      if (!d.status) { saveBtnBg = '#b8c4cb'; saveBtnOpacity = .8; saveBtnLabel = 'เลือกสถานะก่อนบันทึก'; }
+      if (prev) { curAlreadyChecked = true; curPrevStatus = prev; const pm = STATUS[prev] || {}; curPrevBg = pm.bg || '#fff3da'; curPrevColor = pm.ink || '#7a5200';
+        curPrevLabel = 'ตรวจแล้ว: ' + (pm.short || prev) + (last ? ' · ' + last.by + ' ' + this.when(last.at) : '') + (pend ? ' (รอส่ง)' : ''); }
+      if (!d.status) { saveBtnBg = '#6b7c86'; saveBtnOpacity = .8; saveBtnLabel = 'เลือกสถานะก่อนบันทึก'; }
       else { saveBtnLabel = 'บันทึก: ' + (STATUS[d.status] ? STATUS[d.status].short : d.status); }
     }
 
@@ -1179,7 +1251,7 @@ class Component extends DCLogic {
       // manual
       manualRef: this.manualRef,
       manualCode: s.manualCode, onManualChange: e => this.setState({ manualCode: e.target.value }),
-      onManualSubmit: e => { e.preventDefault(); const v = s.manualCode.trim(); if (v) { this.lookup(v); this.setState({ manualCode: '' }); } this.focusSearch(); },
+      onManualSubmit: e => { e.preventDefault(); const v = s.manualCode.trim(); if (v) { this.lookup(v, true); this.setState({ manualCode: '' }); } this.focusSearch(); },
       // recent
       recentScans, hasRecent: recentScans.length > 0, noRecent: recentScans.length === 0,
       onClearRecent: () => { this.persistRecent([]); this.setState({ recent: [] }); },
@@ -1196,12 +1268,14 @@ class Component extends DCLogic {
       hasCurrent: !!cur, cur: cur || {}, detailFields, statusOptions,
       // asset photo
       imgTry: !!cur && s.imgStatus === 'ok',
-      imgBoxDisplay: 'block',
-      imgCodeLabel: cur ? this.imgCodeFor(cur.name) : '',
-      imgEl: (cur && s.imgStatus === 'ok' && s.imgUrl) ? React.createElement('img', {
-        src: s.imgUrl,
-        style: { width: '100%', maxHeight: '260px', objectFit: 'contain', display: 'block', background: '#11161f' },
-      }) : null,
+      imgEl: (cur && s.imgStatus === 'ok' && s.imgUrl) ? React.createElement('img', { src: s.imgUrl, alt: 'รูปครุภัณฑ์กลุ่ม ' + this.imgCodeFor(cur.name) }) : null,
+      imgZoom: s.zoomed && s.imgUrl ? React.createElement('img', { src: s.imgUrl, alt: '' }) : null,
+      zoomed: !!s.zoomed, onZoom: e => { e.stopPropagation(); this.setState({ zoomed: true }); }, onZoomClose: () => this.setState({ zoomed: false }),
+      shellClass: ready ? 'shell on' : 'shell', dlgClass: s.infoOpen ? 'dlg dlg-open' : 'dlg',
+      onToggleInfo: () => this.setState({ infoOpen: !s.infoOpen }),
+      onBackdrop: () => { if (!this._draftTouched) this.closeDetail(); },   // แก้ค้างอยู่ แตะพลาดนอกหน้าต่างจะไม่ปิด
+      onSelectAll: e => e.target.select(), curPrevLabel,
+      floorChoices: [...new Set([...s.options.floors, d.floor].filter(Boolean))],
       curAlreadyChecked, curPrevStatus, curPrevBg, curPrevColor,
       draftFloor: d.floor || '', draftDept: d.dept || '', draftRoom: d.room || '',
       onDraftFloor: e => this.setDraft('floor', e.target.value),
