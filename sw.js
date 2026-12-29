@@ -2,7 +2,7 @@
    หน้าแอป: network-first, ไฟล์ประกอบ: cache-first, คำขอไป Supabase: ไม่แตะเลย
    แก้ไฟล์ใน vendor/ icons/ data/ หรือ support.js แล้วต้องเปลี่ยนเลข CACHE */
 const PREFIX = 'asset-checking-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const SHELL = [
   './', './index.html', './manifest.json', './support.js',
   './vendor/react.production.min.js', './vendor/react-dom.production.min.js', './vendor/jsQR.js',

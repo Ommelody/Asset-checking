@@ -208,7 +208,16 @@
     @media (min-width: 1100px) and (min-height: 601px) {
       .dlg, .dlg-open { width: min(100%, 860px); } .dlg-code { font-size: 34px; } .dlg-name { font-size: 23px; }
     }
-    @media (prefers-reduced-motion: reduce) { .dlg, .dlg-back { animation: none; } }
+    /* ----- ที่ตั้ง: ชั้น → แผนก → ห้อง ----- */
+    .dlg-loc { grid-template-columns: minmax(0, 1fr); }
+    .dlg-loc select:disabled { background: #e9eef1; color: #64757f; opacity: 1; }
+    .f-room { min-width: 0; } .roomrow { display: flex; gap: 8px; align-items: flex-end; } .roomrow input { flex: 1; min-width: 0; }
+    .mic { flex: none; width: 52px; height: 44px; border-radius: 11px; background: #dff0ed; color: #0b5e57; display: flex; align-items: center; justify-content: center; }
+    .mic.on { background: #c0392b; color: #fff; animation: pulseRing 1.1s ease-in-out infinite; }
+    @media (min-width: 700px) and (min-height: 740px) { .dlg-form { gap: 16px; } .dlg-loc { gap: 11px; } .dlg-status button { min-height: 80px; } .mic { width: 60px; height: 54px; } }
+    @media (max-height: 600px) { .mic { height: 40px; } }
+    @media (min-width: 700px) and (max-height: 600px) { .dlg-loc { grid-template-columns: 2fr 3fr; } .f-room { grid-column: 1 / -1; } }
+    @media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } .dlg, .dlg-back { animation: none; } }
     /* ซ่อนแถบ error overlay ของตัวแพ็กไฟล์ (bundle) ไม่ให้บังปุ่มบันทึก */
     #__bundler_err, #__bundler_loading { display: none !important; }
   </style>
@@ -600,18 +609,25 @@
                 </sc-for>
               </div>
               <div class="dlg-loc">
-                <label class="full">แผนก
-                  <input value="{{ draftDept }}" onChange="{{ onDraftDept }}" onFocus="{{ onSelectAll }}" list="dl-depts" placeholder="เลือกหรือพิมพ์" autocomplete="off">
-                </label>
-                <label>ชั้น
-                  <select value="{{ draftFloor }}" onChange="{{ onDraftFloor }}">
-                    <option value="">ไม่ระบุ</option>
+                <label class="f-floor">ชั้น
+                  <select name="floor" value="{{ draftFloor }}" onChange="{{ onDraftFloor }}">
+                    <option value="">เลือกชั้น</option>
                     <sc-for list="{{ floorChoices }}" as="fl" hint-placeholder-count="0"><option value="{{ fl }}">{{ fl }}</option></sc-for>
                   </select>
                 </label>
-                <label>ห้อง
-                  <input value="{{ draftRoom }}" onChange="{{ onDraftRoom }}" onFocus="{{ onSelectAll }}" list="dl-rooms" placeholder="เลือกหรือพิมพ์" autocomplete="off">
+                <label class="f-dept">แผนก
+                  <select name="dept" value="{{ draftDept }}" onChange="{{ onDraftDept }}" disabled="{{ deptLocked }}">
+                    <option value="">{{ deptHint }}</option>
+                    <sc-for list="{{ deptChoices }}" as="dp" hint-placeholder-count="0"><option value="{{ dp.v }}">{{ dp.t }}</option></sc-for>
+                  </select>
                 </label>
+                <div class="f-room">
+                  <label for="room-in">ห้อง</label>
+                  <div class="roomrow">
+                    <input id="room-in" name="room" value="{{ draftRoom }}" onChange="{{ onDraftRoom }}" list="dl-rooms" placeholder="{{ roomHint }}" autocomplete="off">
+                    <button type="button" class="{{ micClass }}" onClick="{{ onMic }}" aria-label="{{ micLabel }}" title="{{ micLabel }}" dangerouslySetInnerHTML="{{ micIcon }}"></button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -626,7 +642,6 @@
     </sc-if>
 
     <!-- datalists -->
-    <datalist id="dl-depts"><sc-for list="{{ deptOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o }}"></option></sc-for></datalist>
     <datalist id="dl-rooms"><sc-for list="{{ roomOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o }}"></option></sc-for></datalist>
 
     <!-- toast -->
@@ -649,7 +664,7 @@ const STATUS_ORDER = ['ติดแล้ว พื้นผิวปกติ',
 // ===== การเชื่อมต่อ Supabase (anon key เป็นคีย์สาธารณะ ข้อมูลเปิดได้เมื่อมี PIN เท่านั้น) =====
 const SB_URL = 'https://rduvaovnnrifdgrfeumr.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkdXZhb3ZubnJpZmRncmZldW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDc4NDEsImV4cCI6MjA5NjU4Mzg0MX0.rJSn9XZC-_QCsUUI0wtoXwA-qLSzbPRoICUkS8Ar39o';
-const APP_VERSION = '2026.12.29-4';   // ต้องตรงกับ version.json
+const APP_VERSION = '2026.12.29-5';   // ต้องตรงกับ version.json
 const POLL_MS = 20000;            // ดึงผลของเครื่องอื่นทุก 20 วินาที (เฉพาะส่วนที่เปลี่ยน)
 const PULL_SIZE = 4000;
 const LS_PENDING = 'assetchecking.pending.v1';
@@ -760,7 +775,7 @@ class Component extends DCLogic {
     this.index = new Map(); this.indexStripped = new Map(); this.cursor = 0;
     this._pending = read(LS_PENDING, {});
     this.setState({ pending: this._pending, recent: read(LS_RECENT, []), imgBase, session, loginName: session ? session.name : '' });
-    fetch('data/options.json').then(r => r.json()).then(o => { this._baseOptions = o; this.refreshOptions(); }).catch(() => {});
+    fetch('data/options.json?v=' + APP_VERSION).then(r => r.json()).then(o => { this._baseOptions = o; this.refreshOptions(); }).catch(() => {});
     this._onWake = () => { if (!document.hidden) this.sync(true); };
     document.addEventListener('visibilitychange', this._onWake);
     window.addEventListener('online', this._onWake);
@@ -828,9 +843,9 @@ class Component extends DCLogic {
   }
   refreshOptions() {
     const b = this._baseOptions || { floors: [], depts: [], rooms: [] };
-    const depts = new Set(b.depts), rooms = new Set(b.rooms);
-    for (const a of this.index.values()) { const d = this.clean(a.dept), r = this.clean(a.room); if (d) depts.add(d); if (r) rooms.add(r); }
-    this.setState({ options: { floors: b.floors, depts: [...depts].sort(), rooms: [...rooms].sort() } });
+    const rooms = new Set(b.rooms);
+    for (const a of this.index.values()) { const r = this.clean(a.room); if (r) rooms.add(r); }
+    this.setState({ options: { floors: b.floors, depts: b.depts, rooms: [...rooms].sort() } });
   }
 
   // ---------- login ----------
@@ -858,6 +873,7 @@ class Component extends DCLogic {
     this._session = null;
     try { localStorage.removeItem(LS_SESSION); } catch (e) {}
     this.stopCamera();
+    this.stopMic();
     this.setState({ session: null, loginErr: msg, loginPin: '', view: 'scan', current: null, draft: null });
   }
   focusSearch() {   // เคอร์เซอร์ไปที่ช่องกรอกรหัสเสมอ (เหมาะกับเครื่องยิงบาร์โค้ด)
@@ -1012,17 +1028,60 @@ class Component extends DCLogic {
   draftFor(asset) {
     const e = this._pending[this.norm(asset.code)];
     if (e) return { status: e.status, floor: e.floor, dept: e.dept, room: e.room };
-    return {
-      status: this.clean(asset.status),
-      floor: this.clean(asset.floor) || asset._floor || '',
-      dept: this.clean(asset.dept) || this.clean(asset.srcDept) || '',
-      room: this.clean(asset.room) || '',
-    };
+    const floor = this.normFloor(asset.floor) || asset._floor || '';
+    let dept = this.clean(asset.dept);
+    if (dept === 'อาคารศูนย์การแพทย์ธรรมศาสตร์') dept = '';      // ชื่ออาคาร ไม่ใช่แผนก
+    if (dept) { const d = this.findDept(dept); if (d) dept = this.deptText(d); }
+    else {      // เสนอแผนกจากทะเบียน เฉพาะเมื่ออยู่ในชั้นเดียวกันจริง
+      const d = [asset.placeLoc, asset.srcDept].map(x => this.findDept(x)).find(x => x && x.floor && x.floor === floor);
+      if (d) dept = this.deptText(d);
+    }
+    return { status: this.clean(asset.status), floor, dept, room: this.clean(asset.room) };
   }
+  deptText(d) { return d.code + ' : ' + d.name; }
+  findDept(v) {      // จับคู่ด้วยรหัสแผนกหน้าเครื่องหมาย :
+    const c = this.clean(v).split(':')[0].trim().toUpperCase();
+    return c ? this.state.options.depts.find(d => d.code.toUpperCase() === c) : undefined;
+  }
+  setFloor(floor) {
+    const cur = this.state.draft.dept, d = this.findDept(cur);
+    this._draftTouched = true;
+    this.setState({ deptMore: false, draft: { ...this.state.draft, floor, dept: d && d.floor && d.floor === floor ? cur : '' } });
+  }
+  setDept(v, el) {
+    if (v !== '__more') { this.setDraft('dept', v); return; }
+    this.setState({ deptMore: true });
+    setTimeout(() => { try { el.showPicker(); } catch (e) {} }, 60);
+  }
+  // ---------- พูดชื่อห้อง ----------
+  toggleMic() {
+    if (this._rec) { this._rec.stop(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const input = document.getElementById('room-in');
+    if (!SR) { if (input) input.focus(); this.showToast('info', 'เบราว์เซอร์นี้พูดในแอปไม่ได้ ใช้ปุ่มไมค์บนแป้นพิมพ์แทน', 3600); return; }
+    const rec = new SR(), before = this.state.draft.room;
+    rec.lang = 'th-TH'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    const mine = () => this._rec === rec && this.state.draft;
+    rec.onresult = e => {
+      if (!mine()) return;
+      const t = Array.from(e.results).map(r => r[0].transcript).join('').replace(/\s+/g, ' ').replace(/[.。]+$/, '').trim();
+      if (t) this.setDraft('room', t);
+    };
+    rec.onerror = e => {
+      if (!mine() || e.error === 'aborted') return;
+      this.setState({ draft: { ...this.state.draft, room: this.state.draft.room || before } });
+      this.showToast('err', { 'not-allowed': 'ยังไม่ได้อนุญาตไมโครโฟน เปิดสิทธิ์ให้เว็บนี้ก่อน', 'service-not-allowed': 'เครื่องนี้ไม่เปิดให้ใช้เสียง ใช้ปุ่มไมค์บนแป้นพิมพ์แทน', 'no-speech': 'ไม่ได้ยินเสียง กดไมค์แล้วลองพูดใหม่', 'audio-capture': 'ไม่พบไมโครโฟน', network: 'แปลงเสียงต้องใช้อินเทอร์เน็ต' }[e.error] || 'รับเสียงไม่สำเร็จ ลองใหม่อีกครั้ง', 3200);
+    };
+    rec.onend = () => { if (this._rec === rec) { this._rec = null; this.setState({ listening: false }); } };
+    this._rec = rec;
+    try { rec.start(); this.setState({ listening: true }); } catch (e) { this._rec = null; this.setState({ listening: false }); }
+  }
+  stopMic() { const r = this._rec; if (!r) return; this._rec = null; this.setState({ listening: false }); try { r.abort(); } catch (e) {} }
   openDetail(asset) {
     asset = this.index.get(this.norm(asset.code)) || asset;
     this._draftTouched = false;
-    this.setState({ current: asset, draft: this.draftFor(asset), zoomed: false, infoOpen: false, imgUrl: '', imgStatus: this.imgCodeFor(asset.name) ? 'loading' : 'none' });
+    this.stopMic();
+    this.setState({ current: asset, draft: this.draftFor(asset), zoomed: false, infoOpen: false, deptMore: false, imgUrl: '', imgStatus: this.imgCodeFor(asset.name) ? 'loading' : 'none' });
     const ic = this.imgCodeFor(asset.name);
     if (ic) this.resolveImage(ic);
     this.sync(true);
@@ -1040,7 +1099,7 @@ class Component extends DCLogic {
     }
     if (token === this._imgReq) this.setState({ imgStatus: 'none' });
   }
-  closeDetail() { this._imgReq = (this._imgReq || 0) + 1; this.setState({ current: null, draft: null, imgUrl: '', imgStatus: 'idle' }); this.focusSearch(); }
+  closeDetail() { this.stopMic(); this._imgReq = (this._imgReq || 0) + 1; this.setState({ current: null, draft: null, imgUrl: '', imgStatus: 'idle' }); this.focusSearch(); }
 
   setDraftStatus(s) { this._draftTouched = true; this.setState({ draft: { ...this.state.draft, status: s } }); }
   setDraft(field, val) { this._draftTouched = true; this.setState({ draft: { ...this.state.draft, [field]: val } }); }
@@ -1316,6 +1375,13 @@ class Component extends DCLogic {
       else { saveBtnLabel = 'บันทึก: ' + (STATUS[d.status] ? STATUS[d.status].short : d.status); }
     }
 
+    const deptAll = s.options.depts, floorDepts = deptAll.filter(x => x.floor && x.floor === d.floor), noFloor = deptAll.filter(x => !x.floor);
+    const opt = x => ({ v: this.deptText(x), t: this.deptText(x) });
+    const showMore = !!s.deptMore || !floorDepts.length || (!!d.dept && noFloor.some(x => this.deptText(x) === d.dept));
+    const deptChoices = !cur || !d.floor ? [] : [...floorDepts, ...(showMore ? noFloor : [])].map(opt);
+    if (d.dept && !deptChoices.some(x => x.v === d.dept)) deptChoices.unshift({ v: d.dept, t: d.dept + ' (ค่าเดิม)' });
+    if (d.floor && !showMore && noFloor.length) deptChoices.push({ v: '__more', t: 'แสดงแผนกที่ยังไม่ระบุชั้น (' + noFloor.length + ')…' });
+
     // toast
     const t = s.toast;
     const toastBg = t ? (t.type === 'ok' ? '#16a34a' : t.type === 'err' ? '#dc2626' : '#334155') : '#334155';
@@ -1380,16 +1446,19 @@ class Component extends DCLogic {
       latestRows, showLatest: latestRows.length > 0, isPc: !!s.isPc, isSmall: !s.isPc, shellClass: ready ? 'shell on' : 'shell', dlgClass: s.infoOpen ? 'dlg dlg-open' : 'dlg',
       onToggleInfo: () => this.setState({ infoOpen: !s.infoOpen }),
       onBackdrop: () => { if (!this._draftTouched) this.closeDetail(); },   // แก้ค้างอยู่ แตะพลาดนอกหน้าต่างจะไม่ปิด
-      onSelectAll: e => e.target.select(), curPrevLabel,
+      curPrevLabel,
       floorChoices: [...new Set([...s.options.floors, d.floor].filter(Boolean))],
       curAlreadyChecked, curPrevStatus, curPrevBg, curPrevColor,
       draftFloor: d.floor || '', draftDept: d.dept || '', draftRoom: d.room || '',
-      onDraftFloor: e => this.setDraft('floor', e.target.value),
-      onDraftDept: e => this.setDraft('dept', e.target.value),
+      onDraftFloor: e => this.setFloor(e.target.value),
+      onDraftDept: e => this.setDept(e.target.value, e.target),
+      deptChoices, deptLocked: !d.floor && !d.dept, deptHint: d.floor ? 'เลือกแผนก' + (floorDepts.length ? 'ใน' + d.floor : '') : 'เลือกชั้นก่อน',
+      onMic: () => this.toggleMic(), micClass: s.listening ? 'mic on' : 'mic', micLabel: s.listening ? 'หยุดฟัง' : 'พูดชื่อห้อง', roomHint: s.listening ? 'กำลังฟัง พูดได้เลย…' : 'พิมพ์ หรือกดไมค์แล้วพูด',
+      micIcon: { __html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' },
       onDraftRoom: e => this.setDraft('room', e.target.value),
       onSaveCurrent: () => this.saveCurrent(), onCloseDetail: () => this.closeDetail(),
       saveBtnBg, saveBtnLabel, saveBtnOpacity, stopProp: e => e.stopPropagation(),
-      floorOpts: s.options.floors, deptOpts: s.options.depts, roomOpts: s.options.rooms,
+      floorOpts: s.options.floors, roomOpts: s.options.rooms,
       // settings
       onExport: () => this.exportCsv(), onResetLocal: () => this.resetLocal(),
       imgBase: s.imgBase,

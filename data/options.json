@@ -1,1 +1,879 @@
-{"floors":["ชั้นใต้ดิน","ชั้น 1","ชั้น 2","ชั้น 3","ชั้น 4","ชั้น 5","ชั้น 6","ชั้น 7","ชั้น 8","ชั้น 9","ชั้น 10","ชั้นดาดฟ้า"],"depts":["11BCR : OPD Laboratory Room","11CAL : Call Center","11CAR : OPD Cardio - Vascular Clinic","11DEN","11DEN : OPD Dental Clinic","11END : OPD Endoscopy Center","11ENT : OPD Ear Nose Throat Clinic","11LOG : Logistics","11MED : OPD Medicine Clinic","11MHC : OPD Jittarak Clinic","11OBG : OPD OB and Gyn Clinic","11OPH : OPD Eye Clinic","11ORT : OPD Orthopedic Clinic","11PED : OPD Pediatric Clinic","11POR : OPD Porter Department","11REH : OPD Physical Med and Rehab","11SKN : OPD Skin Clinic","11SLP : OPD Sleep Lab Center","11SUR : OPD Surgery Clinic","1206B : IPD Ward 6B","1207A : IPD Ward 7A","1207B : IPD Ward 7B","1208A : IPD Ward 8A","1208B : IPD Ward 8B","1209A : IPD Ward 9A","1209B : IPD Ward 9B","12BEN : Benefit and Admission Center","13CAH : OR Cath Lab","13ORD : OR Operating Room Department","13ORT : OR Orthopedic Clinic","14A00 : ICU Zone A","14B00 : ICU Zone B","14C00 : ICU Zone C","15CHU : THAMC Health Clinic","15GHU : TU Health Check Up","17CMS : OF Central Medical Supply","17COR : OF Corporate Communications","17FIN : OF Financial Department","17GSD : OF Administrative Office","17HMO : OF Director Office","17HRD : OF Human Resource","17ITM : OF Data Center","17MKT : OF Marketing Department","17PHA : OF Pharmacy Department","17PRW : OF Procurement & Warehouse","18BME : OS Biomedical Engineerion","18BUI : OS Building and Landscape","18RA2 : OS Diag Imag Department FL 1","19PH2 : PH Pharmacy Store FL 2","22D05 : General Support Division","22D07 : Finance and Accounting Division","การตลาดและสื่อสารองค์กร","ฝ่ายการเงินและบัญชี","ออโธ","อาคารศูนย์การแพทย์ธรรมศาสตร์","COM01 : ส่วนกลาง FL1","COM02 : ส่วนกลาง FL2","COM03 : ส่วนกลาง FL3","COM04 : ส่วนกลาง FL4","COM05 : ส่วนกลาง FL5","COM06 : ส่วนกลาง FL6","COM07 : ส่วนกลาง FL7","COM08 : ส่วนกลาง FL8","COM09 : ส่วนกลาง FL9","COM10 : ส่วนกลาง FL10","COMB1 : ส่วนกลาง FLB","CONF1 : ห้องประชุม 15 คน FL10","CONF3 : ห้องประชุม 50 คน FL10","CONF4 : ห้องประชุม 100 คน FL10","lab","skin","Skin"],"rooms":["กระสวย","การเงิน","การเงิน NO k","กินข้าว","ข้างหน้าการตลาด","ข้างหน้าเลเซอร์ 1","คลินิค","คืนรพธ","เคาน์เตอร์พยาบาล","เคาร์เตอร์","โต๊ะเจาะเลือด","โถง","โถงพักคอย","ทางเดินหลังหน่วยงาน","ทางเดินหลังห้องตรวจ","ที่นั่งผู้แทน","พี่ทอง HR","พี่ทองHR","พีอีส","พี่อีส","มุมตึกหลัง Call","ไม่พบ","รอเคืนรพธ","ล็อค","เลเซอร์ 1","เลเซอร์ 2","เลเซอร์ 3","เลเซอร์ 4","วิววี่","เวรเปล","ศูนย์สุขภาพเด็ก","หน้าสนง","หน้าหน่วยงาน","หน้าห้องเปลี่ยนชุด ช-ญ","หลังการตลาด","หลังวิววี่","หลังอานนท์","ห้องเก็บเอกสาร","ห้องครัว","ห้องคลังพัสดุ","ห้องเคาน์เตอร์พยาบาล","ห้องเจ้าหน้าที่","ห้องฉายแสง","ห้องช่าง","ห้องตรวจ#4","ห้องตรวจ#5","ห้องตรวจ EXAM 1","ห้องตรวจ EXAM 5","ห้องตรวจ EXAM 6","ห้องตรวจ EXAM 7","ห้องตรวจ EXAM 8","ห้องถ่ายเอกสาร","ห้องทดสอบการได้ยิน","ห้องประชุมสำนักงานบริหาร","ห้องฝึกพูดผู้ใหญ่","ห้องพัก","ห้องพักแพทย์-พยาบาล","ห้องพักแพทย์ พยาบาล","ห้องยา","ห้องวัสดุ","ห้องหนูดี","ห้องหัตถการ 3","ห้องหัวหน้าหลังจัสมิน","ห้องหัวหน้า call หลัง","ห้อง A","ห้อง B","ห้อง D","ห้องEXAM 2","ห้องEXAM 3","ห้องEXAM 4","ห้อง V/S","ห้องV/S","หัตถการ","หัวหน้าCall หน้า","อยู่ชั้น 2","ab","A CC 1","Acc I","AcC I","Acc IS","ACC IS","Exam1","EXAM1","EXAM10","EXAM11","EXAM12","EXAM13","EXAM14","EXAM15","EXAM16","EXAM17","EXAM19","Exam2","EXAM2","Exam3","EXAM3","EXAM4","EXAM7","EXAM8","EXAM9","FIN","FIN IS","FINmeam","FIN meam","FINmean","FIn Meum","FIN Nok","FIN No k","FIN pop py","FIN poppy","FINPoppy","FIN pum","FIN pUM","FIN Pum","FIN PUM","FIN ya","HEAD 1","Hr","HR","HR Jas min","HR Jasmin","HR Jasmine","HR san","lab","Lab1","Lab2","Lab3","Lab4","Laser-","Laser1","Laser 1","Laser 2","Laser 3","MED1","Oncall","ortho","PROW puy","pRw kwang","PRw kwang","PRW kwang","pRwnon","PRwnon","PRW non","pRW om","PRw om","PRw OM","PRwpay","PRw puy","PRW ViEW"]}
+{
+"floors": [
+"ชั้นใต้ดิน",
+"ชั้น 1",
+"ชั้น 2",
+"ชั้น 3",
+"ชั้น 4",
+"ชั้น 5",
+"ชั้น 6",
+"ชั้น 7",
+"ชั้น 8",
+"ชั้น 9",
+"ชั้น 10",
+"ชั้นดาดฟ้า"
+],
+"depts": [
+{
+"code": "11000",
+"name": "OPD Other",
+"floor": "ชั้น 1"
+},
+{
+"code": "11ARI",
+"name": "OPD EID Clinic",
+"floor": "ชั้น 1"
+},
+{
+"code": "11BCR",
+"name": "OPD Laboratory Room",
+"floor": "ชั้น 1"
+},
+{
+"code": "11CAL",
+"name": "Call Center",
+"floor": "ชั้น 10"
+},
+{
+"code": "11CAR",
+"name": "OPD Cardio - Vascular Clinic",
+"floor": "ชั้น 2"
+},
+{
+"code": "11DEN",
+"name": "OPD Dental Clinic",
+"floor": "ชั้น 4"
+},
+{
+"code": "11END",
+"name": "OPD Endoscopy Center",
+"floor": "ชั้น 4"
+},
+{
+"code": "11ENT",
+"name": "OPD Ear Nose Throat Clinic",
+"floor": "ชั้น 3"
+},
+{
+"code": "11JOI",
+"name": "OPD Joint Replacement Center",
+"floor": "ชั้น 1"
+},
+{
+"code": "11LAS",
+"name": "OPD Lasik Center",
+"floor": "ชั้น 6"
+},
+{
+"code": "11LOG",
+"name": "Logistics",
+"floor": "ชั้น 1"
+},
+{
+"code": "11MED",
+"name": "OPD Medicine Clinic",
+"floor": "ชั้น 2"
+},
+{
+"code": "11MHC",
+"name": "OPD Jittarak Clinic",
+"floor": "ชั้น 3"
+},
+{
+"code": "11OBG",
+"name": "OPD OB and Gyn Clinic",
+"floor": "ชั้น 3"
+},
+{
+"code": "11ONE",
+"name": "One Day Medical Unit",
+"floor": ""
+},
+{
+"code": "11OPD",
+"name": "Outpatient Department",
+"floor": ""
+},
+{
+"code": "11OPH",
+"name": "OPD Eye Clinic",
+"floor": "ชั้น 3"
+},
+{
+"code": "11ORT",
+"name": "OPD Orthopedic Clinic",
+"floor": "ชั้น 1"
+},
+{
+"code": "11PED",
+"name": "OPD Pediatric Clinic",
+"floor": "ชั้น 3"
+},
+{
+"code": "11POR",
+"name": "OPD Porter Department",
+"floor": "ชั้น 1"
+},
+{
+"code": "11REF",
+"name": "OPD Referral Center",
+"floor": "ชั้น 1"
+},
+{
+"code": "11REH",
+"name": "OPD Physical Med and Rehab",
+"floor": "ชั้น 6"
+},
+{
+"code": "11SKN",
+"name": "OPD Skin Clinic",
+"floor": "ชั้น 4"
+},
+{
+"code": "11SLP",
+"name": "OPD Sleep Lab Center",
+"floor": "ชั้น 6"
+},
+{
+"code": "11SUR",
+"name": "OPD Surgery Clinic",
+"floor": "ชั้น 4"
+},
+{
+"code": "11XDE",
+"name": "OPD X-Ray Dental Clinic",
+"floor": "ชั้น 1"
+},
+{
+"code": "1206A",
+"name": "IPD Ward 6A",
+"floor": "ชั้น 6"
+},
+{
+"code": "1206B",
+"name": "IPD Ward 6B",
+"floor": "ชั้น 6"
+},
+{
+"code": "1207A",
+"name": "IPD Ward 7A",
+"floor": "ชั้น 7"
+},
+{
+"code": "1207B",
+"name": "IPD Ward 7B",
+"floor": "ชั้น 7"
+},
+{
+"code": "1208A",
+"name": "IPD Ward 8A",
+"floor": "ชั้น 8"
+},
+{
+"code": "1208B",
+"name": "IPD Ward 8B",
+"floor": "ชั้น 8"
+},
+{
+"code": "1209A",
+"name": "IPD Ward 9A",
+"floor": "ชั้น 9"
+},
+{
+"code": "1209B",
+"name": "IPD Ward 9B",
+"floor": "ชั้น 9"
+},
+{
+"code": "12BEN",
+"name": "Benefit and Admission Center",
+"floor": "ชั้น 1"
+},
+{
+"code": "12CHE",
+"name": "Chemotherapy Clinic",
+"floor": ""
+},
+{
+"code": "12PAB",
+"name": "Patient Access and Benefit Dep",
+"floor": ""
+},
+{
+"code": "12SLP",
+"name": "IPD Sleep Lab Center",
+"floor": "ชั้น 6"
+},
+{
+"code": "12SSC",
+"name": "Short Stay Critical Care",
+"floor": "ชั้น 1"
+},
+{
+"code": "12SUP",
+"name": "Supervisor",
+"floor": ""
+},
+{
+"code": "13CAH",
+"name": "OR Cath Lab",
+"floor": "ชั้น 5"
+},
+{
+"code": "13CAR",
+"name": "OR Cardio - Vascular Clinic",
+"floor": ""
+},
+{
+"code": "13CAT",
+"name": "OR Cataract Center",
+"floor": ""
+},
+{
+"code": "13DEN",
+"name": "OR Dentistry Clinic",
+"floor": ""
+},
+{
+"code": "13END",
+"name": "OR Endoscopic Department",
+"floor": ""
+},
+{
+"code": "13ENT",
+"name": "OR ENT Clinic",
+"floor": ""
+},
+{
+"code": "13JOI",
+"name": "OR Joint Replacement Center",
+"floor": ""
+},
+{
+"code": "13LAS",
+"name": "OR Lasik Center",
+"floor": ""
+},
+{
+"code": "13LRO",
+"name": "Labor Room Operation",
+"floor": ""
+},
+{
+"code": "13MED",
+"name": "OR Medicine Clinic",
+"floor": ""
+},
+{
+"code": "13MHC",
+"name": "OR Mental Health Clinic",
+"floor": ""
+},
+{
+"code": "13OBG",
+"name": "OR OB and Gyn Clinic",
+"floor": ""
+},
+{
+"code": "13OPH",
+"name": "OR Eye Clinic",
+"floor": ""
+},
+{
+"code": "13ORD",
+"name": "OR Operating Room Department",
+"floor": "ชั้น 5"
+},
+{
+"code": "13ORT",
+"name": "OR Orthopedic Clinic",
+"floor": ""
+},
+{
+"code": "13PED",
+"name": "OR Pediatric Clinic",
+"floor": ""
+},
+{
+"code": "13PPO",
+"name": "OR Pre-Post Operation Care",
+"floor": ""
+},
+{
+"code": "13SUR",
+"name": "OR Surgery Clinic",
+"floor": ""
+},
+{
+"code": "14A00",
+"name": "ICU Zone A",
+"floor": "ชั้น 5"
+},
+{
+"code": "14B00",
+"name": "ICU Zone B",
+"floor": "ชั้น 5"
+},
+{
+"code": "14C00",
+"name": "ICU Zone C",
+"floor": "ชั้น 5"
+},
+{
+"code": "14HIR",
+"name": "Hight risk",
+"floor": "ชั้น 5"
+},
+{
+"code": "14Z99",
+"name": "ICU Other",
+"floor": ""
+},
+{
+"code": "15CHU",
+"name": "THAMC Health Clinic",
+"floor": "ชั้น 4"
+},
+{
+"code": "15GHU",
+"name": "TU Health Check Up",
+"floor": ""
+},
+{
+"code": "15MHU",
+"name": "Mobile Check Up",
+"floor": ""
+},
+{
+"code": "16001",
+"name": "Retail Store Pharmacy",
+"floor": ""
+},
+{
+"code": "16002",
+"name": "Retail Store Medical Supply",
+"floor": ""
+},
+{
+"code": "16003",
+"name": "Retail Store",
+"floor": "ชั้น 1"
+},
+{
+"code": "17ACC",
+"name": "OF Accounting Department",
+"floor": "ชั้น 10"
+},
+{
+"code": "17CMS",
+"name": "OF Central Medical Supply",
+"floor": "ชั้น 10"
+},
+{
+"code": "17COR",
+"name": "OF Corporate Communications",
+"floor": "ชั้น 10"
+},
+{
+"code": "17CUS",
+"name": "OF Customer Service",
+"floor": "ชั้น 10"
+},
+{
+"code": "17DEP",
+"name": "OF Department Med-supply",
+"floor": "ชั้น 10"
+},
+{
+"code": "17FIN",
+"name": "OF Financial Department",
+"floor": "ชั้น 10"
+},
+{
+"code": "17GSD",
+"name": "OF Administrative Office",
+"floor": "ชั้น 10"
+},
+{
+"code": "17HIS",
+"name": "OF Health Services",
+"floor": "ชั้น 10"
+},
+{
+"code": "17HMO",
+"name": "OF Director Office",
+"floor": "ชั้น 10"
+},
+{
+"code": "17HRD",
+"name": "OF Human Resource",
+"floor": "ชั้น 10"
+},
+{
+"code": "17ITM",
+"name": "OF Data Center",
+"floor": "ชั้น 10"
+},
+{
+"code": "17MAI",
+"name": "OF General Maintenance Unit",
+"floor": "ชั้น 10"
+},
+{
+"code": "17MCC",
+"name": "Marketing and Corporate",
+"floor": "ชั้น 10"
+},
+{
+"code": "17MKT",
+"name": "OF Marketing Department",
+"floor": "ชั้น 10"
+},
+{
+"code": "17MSO",
+"name": "OF Med Services Org (MSO-DF)",
+"floor": "ชั้น 10"
+},
+{
+"code": "17MSS",
+"name": "OF Medical Supply Store FL 2",
+"floor": "ชั้น 10"
+},
+{
+"code": "17OSS",
+"name": "OF Office Supply Store FL B",
+"floor": "ชั้น 10"
+},
+{
+"code": "17PHA",
+"name": "OF Pharmacy Department",
+"floor": "ชั้น 10"
+},
+{
+"code": "17PHO",
+"name": "Director Office",
+"floor": "ชั้น 10"
+},
+{
+"code": "17PRW",
+"name": "OF Procurement & Warehouse",
+"floor": "ชั้น 10"
+},
+{
+"code": "17QAD",
+"name": "OF Quality Control Department",
+"floor": "ชั้น 10"
+},
+{
+"code": "17UMD",
+"name": "OF Utilization Management",
+"floor": "ชั้น 10"
+},
+{
+"code": "18BLO",
+"name": "OS Blood Bank Unit",
+"floor": ""
+},
+{
+"code": "18BME",
+"name": "OS Biomedical Engineerion",
+"floor": ""
+},
+{
+"code": "18BUI",
+"name": "OS Building and Landscape",
+"floor": ""
+},
+{
+"code": "18CAH",
+"name": "OS Cath Lab",
+"floor": ""
+},
+{
+"code": "18CLE",
+"name": "OS Housekeeping Department",
+"floor": ""
+},
+{
+"code": "18CSS",
+"name": "OS CSSD",
+"floor": ""
+},
+{
+"code": "18END",
+"name": "OS Endoscopic Department",
+"floor": ""
+},
+{
+"code": "18FAB",
+"name": "OS Laundry Unit",
+"floor": ""
+},
+{
+"code": "18GEN",
+"name": "OS Medical",
+"floor": ""
+},
+{
+"code": "18INT",
+"name": "OS Intervention Department",
+"floor": ""
+},
+{
+"code": "18LAB",
+"name": "OS Laboratory Department",
+"floor": ""
+},
+{
+"code": "18MDU",
+"name": "OS Medical Diagnostics Unit",
+"floor": ""
+},
+{
+"code": "18MIC",
+"name": "OS Microbiology Unit",
+"floor": ""
+},
+{
+"code": "18NUT",
+"name": "OS Nutrition Department",
+"floor": ""
+},
+{
+"code": "18PAT",
+"name": "OS Pathology Unit",
+"floor": ""
+},
+{
+"code": "18RA1",
+"name": "OS Diag Imag Kittiwattana FL 1",
+"floor": ""
+},
+{
+"code": "18RA2",
+"name": "OS Diag Imag Department FL 1",
+"floor": ""
+},
+{
+"code": "18RA3",
+"name": "OS Diag Imag ChuanChuchart FL1",
+"floor": ""
+},
+{
+"code": "18RA4",
+"name": "OS Diag Imag Department FL 4",
+"floor": ""
+},
+{
+"code": "18RTH",
+"name": "OS Radio Therapy Department",
+"floor": ""
+},
+{
+"code": "18SEC",
+"name": "OS Security Guard",
+"floor": ""
+},
+{
+"code": "18SEW",
+"name": "OS Sewage Treatment",
+"floor": ""
+},
+{
+"code": "18TRA",
+"name": "OS Transport",
+"floor": ""
+},
+{
+"code": "18TUH",
+"name": "OS Outsource TUH",
+"floor": ""
+},
+{
+"code": "18WAS",
+"name": "OS Waste Management",
+"floor": ""
+},
+{
+"code": "19COS",
+"name": "คลังเวชสำอาง",
+"floor": ""
+},
+{
+"code": "19PH0",
+"name": "Disposal",
+"floor": ""
+},
+{
+"code": "19PH1",
+"name": "PH Pharmacy FL 1",
+"floor": "ชั้น 1"
+},
+{
+"code": "19PH2",
+"name": "PH Pharmacy Store FL 2",
+"floor": "ชั้น 2"
+},
+{
+"code": "19PH3",
+"name": "PH Pharmacy FL 2",
+"floor": "ชั้น 2"
+},
+{
+"code": "19PH4",
+"name": "PH Pharmacy FL 3",
+"floor": "ชั้น 3"
+},
+{
+"code": "19PH5",
+"name": "PH Pharmacy FL 4",
+"floor": "ชั้น 4"
+},
+{
+"code": "19PH6",
+"name": "PH Pharmacy FL 6",
+"floor": "ชั้น 6"
+},
+{
+"code": "21C00",
+"name": "Cashier Center",
+"floor": ""
+},
+{
+"code": "21C11",
+"name": "Cashier F.1",
+"floor": "ชั้น 1"
+},
+{
+"code": "21C21",
+"name": "Cashier F.2",
+"floor": "ชั้น 2"
+},
+{
+"code": "21C31",
+"name": "Cashier F.3",
+"floor": "ชั้น 3"
+},
+{
+"code": "21C41",
+"name": "Cashier F.4",
+"floor": "ชั้น 4"
+},
+{
+"code": "21C51",
+"name": "Cashier F.6",
+"floor": "ชั้น 6"
+},
+{
+"code": "21C61",
+"name": "Cashier IPD F.2",
+"floor": ""
+},
+{
+"code": "21C71",
+"name": "Cashier OPD Dulsopark",
+"floor": ""
+},
+{
+"code": "21C81",
+"name": "Cashier OPD Chuan-Chuchart",
+"floor": ""
+},
+{
+"code": "22D00",
+"name": "Assistant Director of Operatio",
+"floor": ""
+},
+{
+"code": "22D01",
+"name": "Pharmacy Division",
+"floor": ""
+},
+{
+"code": "22D02",
+"name": "Outpatient Services Division",
+"floor": ""
+},
+{
+"code": "22D03",
+"name": "Inpatient Services Division",
+"floor": ""
+},
+{
+"code": "22D04",
+"name": "Specialty Services Division",
+"floor": ""
+},
+{
+"code": "22D05",
+"name": "General Support Division",
+"floor": "ชั้น 1"
+},
+{
+"code": "22D06",
+"name": "Marketing andInformation Div.",
+"floor": ""
+},
+{
+"code": "22D07",
+"name": "Finance andAccounting Division",
+"floor": ""
+},
+{
+"code": "999",
+"name": "สำหรับกระจายต้นทุน",
+"floor": ""
+}
+],
+"rooms": [
+"กระสวย",
+"การเงิน",
+"การเงิน NO k",
+"กินข้าว",
+"ข้างหน้าการตลาด",
+"ข้างหน้าเลเซอร์ 1",
+"คลินิค",
+"คืนรพธ",
+"เคาน์เตอร์พยาบาล",
+"เคาร์เตอร์",
+"โต๊ะเจาะเลือด",
+"โถง",
+"โถงพักคอย",
+"ทางเดินหลังหน่วยงาน",
+"ทางเดินหลังห้องตรวจ",
+"ที่นั่งผู้แทน",
+"พี่ทอง HR",
+"พี่ทองHR",
+"พีอีส",
+"พี่อีส",
+"มุมตึกหลัง Call",
+"ไม่พบ",
+"รอเคืนรพธ",
+"ล็อค",
+"เลเซอร์ 1",
+"เลเซอร์ 2",
+"เลเซอร์ 3",
+"เลเซอร์ 4",
+"วิววี่",
+"เวรเปล",
+"ศูนย์สุขภาพเด็ก",
+"หน้าสนง",
+"หน้าหน่วยงาน",
+"หน้าห้องเปลี่ยนชุด ช-ญ",
+"หลังการตลาด",
+"หลังวิววี่",
+"หลังอานนท์",
+"ห้องเก็บเอกสาร",
+"ห้องครัว",
+"ห้องคลังพัสดุ",
+"ห้องเคาน์เตอร์พยาบาล",
+"ห้องเจ้าหน้าที่",
+"ห้องฉายแสง",
+"ห้องช่าง",
+"ห้องตรวจ#4",
+"ห้องตรวจ#5",
+"ห้องตรวจ EXAM 1",
+"ห้องตรวจ EXAM 5",
+"ห้องตรวจ EXAM 6",
+"ห้องตรวจ EXAM 7",
+"ห้องตรวจ EXAM 8",
+"ห้องถ่ายเอกสาร",
+"ห้องทดสอบการได้ยิน",
+"ห้องประชุมสำนักงานบริหาร",
+"ห้องฝึกพูดผู้ใหญ่",
+"ห้องพัก",
+"ห้องพักแพทย์-พยาบาล",
+"ห้องพักแพทย์ พยาบาล",
+"ห้องยา",
+"ห้องวัสดุ",
+"ห้องหนูดี",
+"ห้องหัตถการ 3",
+"ห้องหัวหน้าหลังจัสมิน",
+"ห้องหัวหน้า call หลัง",
+"ห้อง A",
+"ห้อง B",
+"ห้อง D",
+"ห้องEXAM 2",
+"ห้องEXAM 3",
+"ห้องEXAM 4",
+"ห้อง V/S",
+"ห้องV/S",
+"หัตถการ",
+"หัวหน้าCall หน้า",
+"อยู่ชั้น 2",
+"ab",
+"A CC 1",
+"Acc I",
+"AcC I",
+"Acc IS",
+"ACC IS",
+"Exam1",
+"EXAM1",
+"EXAM10",
+"EXAM11",
+"EXAM12",
+"EXAM13",
+"EXAM14",
+"EXAM15",
+"EXAM16",
+"EXAM17",
+"EXAM19",
+"Exam2",
+"EXAM2",
+"Exam3",
+"EXAM3",
+"EXAM4",
+"EXAM7",
+"EXAM8",
+"EXAM9",
+"FIN",
+"FIN IS",
+"FINmeam",
+"FIN meam",
+"FINmean",
+"FIn Meum",
+"FIN Nok",
+"FIN No k",
+"FIN pop py",
+"FIN poppy",
+"FINPoppy",
+"FIN pum",
+"FIN pUM",
+"FIN Pum",
+"FIN PUM",
+"FIN ya",
+"HEAD 1",
+"Hr",
+"HR",
+"HR Jas min",
+"HR Jasmin",
+"HR Jasmine",
+"HR san",
+"lab",
+"Lab1",
+"Lab2",
+"Lab3",
+"Lab4",
+"Laser-",
+"Laser1",
+"Laser 1",
+"Laser 2",
+"Laser 3",
+"MED1",
+"Oncall",
+"ortho",
+"PROW puy",
+"pRw kwang",
+"PRw kwang",
+"PRW kwang",
+"pRwnon",
+"PRwnon",
+"PRW non",
+"pRW om",
+"PRw om",
+"PRw OM",
+"PRwpay",
+"PRw puy",
+"PRW ViEW"
+]
+}
