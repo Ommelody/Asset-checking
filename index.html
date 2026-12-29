@@ -131,11 +131,11 @@
           <div style="font-size: 13px; color: #5c6c76; margin-top: 4px; line-height: 1.55;">{{ loginHint }}</div>
           <label style="display: block; margin-top: 18px;">
             <span style="font-size: 13px; color: #55666f; font-weight: 600;">ชื่อผู้ตรวจ</span>
-            <input name="checker" value="{{ loginName }}" onChange="{{ onLoginName }}" autocomplete="name" maxlength="60" style="width: 100%; margin-top: 6px; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 16px; background: #f7f9fb; color: #16232b;">
+            <input name="ac-checker" value="{{ loginName }}" onChange="{{ onLoginName }}" autocomplete="off" maxlength="60" style="width: 100%; margin-top: 6px; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 16px; background: #f7f9fb; color: #16232b;">
           </label>
           <label style="display: block; margin-top: 14px;">
             <span style="font-size: 13px; color: #55666f; font-weight: 600;">PIN ของทีม</span>
-            <input name="pin" type="password" value="{{ loginPin }}" onChange="{{ onLoginPin }}" autocomplete="off" maxlength="72" class="mono" style="width: 100%; margin-top: 6px; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 16px; background: #f7f9fb; color: #16232b;">
+            <input name="ac-pin" type="password" value="{{ loginPin }}" onChange="{{ onLoginPin }}" autocomplete="new-password" maxlength="72" class="mono" style="width: 100%; margin-top: 6px; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 16px; background: #f7f9fb; color: #16232b;">
           </label>
           <sc-if value="{{ hasLoginErr }}" hint-placeholder-val="{{ false }}">
             <div role="alert" style="margin-top: 13px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; line-height: 1.5; background: #fee2e2; color: #a93226;">{{ loginErr }}</div>
