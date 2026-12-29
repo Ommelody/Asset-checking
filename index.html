@@ -239,6 +239,49 @@
     @media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } .dlg, .dlg-back { animation: none; } }
     /* ซ่อนแถบ error overlay ของตัวแพ็กไฟล์ (bundle) ไม่ให้บังปุ่มบันทึก */
     #__bundler_err, #__bundler_loading { display: none !important; }
+  
+    /* ===== มิติของระบบ: แสงจากด้านบน ผิวยก ช่องกรอกบุ๋ม ===== */
+    :root {
+      --card: 0 0 0 1px rgba(21,60,66,.05), 0 1px 0 #fff inset, 0 2px 3px rgba(18,48,54,.05), 0 10px 22px -6px rgba(18,48,54,.13);
+      --pri: linear-gradient(180deg, #17897f, #0c665e); --pri-sh: 0 1px 0 rgba(255,255,255,.28) inset, 0 3px 0 #084c46, 0 9px 18px -3px rgba(8,76,70,.38);
+      --red: linear-gradient(180deg, #d04a3d, #a42c22); --red-sh: 0 1px 0 rgba(255,255,255,.25) inset, 0 3px 0 #7c1d15, 0 9px 18px -3px rgba(124,29,21,.35);
+      --hero: radial-gradient(120% 180% at 12% -40%, #2ba093 0%, rgba(43,160,147,0) 55%), linear-gradient(160deg, #127a70, #084f49);
+      --well: 0 2px 4px rgba(18,48,54,.1) inset, 0 1px 0 #fff;
+    }
+    .shell { background: linear-gradient(180deg, #edf3f5, #dfe8eb) fixed; }
+    header { box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 24px -6px rgba(8,60,55,.45) !important; }
+    header > div > div:first-child { box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 4px 10px rgba(4,40,36,.3); }
+    header button { box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 3px 8px rgba(4,40,36,.28); }
+    button { transition: transform .08s ease-out, filter .15s; } button:active { transform: translateY(2px); }
+    .page button:hover, .dlg-foot button:hover { filter: brightness(1.03); }
+    .page input, .page select, .dlg-loc input { box-shadow: var(--well); background-color: #fbfdfd !important; }
+    .cam { background: radial-gradient(90% 90% at 50% 15%, #17343a, #061215); box-shadow: 0 0 0 5px #fff, 0 0 0 6px rgba(18,48,54,.1), 0 14px 28px -6px rgba(18,48,54,.3), 0 3px 16px rgba(0,0,0,.6) inset; }
+    .nav { background: linear-gradient(180deg, #fff, #f2f7f8); box-shadow: 0 -1px 0 rgba(18,48,54,.08), 0 -10px 26px rgba(18,48,54,.1); }
+    .nav button[style*="linear"] { box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgba(15,118,110,.13), 0 4px 9px -2px rgba(8,76,70,.22); }
+    .kpi, .grid { box-shadow: var(--card) !important; } .kpi { background: linear-gradient(180deg, #fff, #f7fafb) !important; }
+    .kpi i { box-shadow: 0 1px 2px rgba(18,48,54,.2) inset; } .kpi i u { background: linear-gradient(180deg, #24a294, #0c665e) !important; }
+    .gr.head { background: linear-gradient(180deg, #eef3f5, #dfe8eb) !important; box-shadow: 0 1px 0 #fff inset, 0 1px 0 #cfdbe0; }
+    .tag { box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 1px 2px rgba(18,48,54,.13); }
+    /* หน้าต่างบันทึก */
+    .dlg-back { background: rgba(6,26,29,.58); } .dlg { background: linear-gradient(180deg, #f3f7f8, #e3ebee); }
+    .dlg-head { background: var(--hero); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 6px 16px -4px rgba(8,60,55,.42); position: relative; z-index: 1; }
+    .dlg-code { text-shadow: 0 2px 4px rgba(4,40,36,.35); } .dlg-x { box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 3px 8px rgba(4,40,36,.28); }
+    .dlg-info { box-shadow: var(--card); } .dlg-photo { box-shadow: var(--well) !important; }
+    .dlg-prev { box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 1px 3px rgba(18,48,54,.12); }
+    .save { background: var(--pri); box-shadow: var(--pri-sh); text-shadow: 0 1px 1px rgba(4,40,36,.35); } .save:active { box-shadow: 0 1px 0 #084c46; }
+    .save.off { background: #64757f; box-shadow: 0 2px 4px rgba(18,48,54,.25) inset; text-shadow: none; }
+    .mic { background: linear-gradient(180deg, #f1faf8, #cbe7e2); box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgba(15,118,110,.18), 0 3px 7px rgba(8,76,70,.16); } .mic.on { background: var(--red); }
+    /* สวิตช์สถานะ เปิด/ปิด */
+    .dlg-status .sw { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 9px 4px 8px; background: linear-gradient(180deg, #fff, #f0f5f7); box-shadow: var(--card); }
+    .sw .trk { width: 46px; height: 26px; border-radius: 99px; background: #c3cfd5; box-shadow: 0 2px 4px rgba(18,48,54,.3) inset, 0 1px 0 #fff; position: relative; transition: background .18s; }
+    .sw .knb { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(180deg, #fff, #e3eaed); box-shadow: 0 2px 4px rgba(10,30,34,.4), 0 1px 0 #fff inset; transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+    .sw .lbl { line-height: 1.25; } .sw .lbl small { margin: 0 !important; }
+    .sw.on { background: linear-gradient(180deg, #fff, var(--t)); box-shadow: 0 0 0 2px var(--c), 0 9px 18px -5px var(--c); } .sw.on .trk { background: var(--c); } .sw.on .knb { transform: translateX(20px); }
+    @media (max-height: 600px) { .dlg-status .sw { flex-direction: row; gap: 7px; padding: 4px; } .sw .trk { width: 34px; height: 20px; flex: none; } .sw .knb { width: 14px; height: 14px; } .sw.on .knb { transform: translateX(14px); } .dlg-status .sw { font-size: 13px; } }
+    .dlg-body { padding-top: 3px !important; padding-bottom: 5px !important; margin-top: -3px; } .dlg-foot { padding-top: 8px; }
+    @media (max-width: 699px) and (max-height: 720px) { .dlg-body, .dlg-form { gap: 7px; } .dlg-loc { gap: 5px; } .dlg-info { padding: 5px 12px; } .dlg-row { padding: 1px 0; } .dlg-head { margin-bottom: 8px; } .dlg-photo { width: 72px; height: 72px; } }
+    @media (max-width: 699px) { .picking .dlg-body { padding-top: calc(12px + env(safe-area-inset-top)) !important; padding-bottom: 0 !important; margin-top: 0; } }
+    @media (prefers-reduced-motion: reduce) { button, .sw .knb { transition: none; } }
   </style>
 </helmet>
 
@@ -255,7 +298,7 @@
   <div class="{{ shellClass }}">
 
     <!-- ===== Header ===== -->
-    <header style="position: sticky; top: 0; z-index: 30; background: linear-gradient(135deg, #0f766e 0%, #0b5e57 100%); padding: 15px 18px 17px; border-radius: 0 0 20px 20px; box-shadow: 0 6px 22px rgba(11,94,87,.22);">
+    <header style="position: sticky; top: 0; z-index: 30; background: var(--hero); padding: 15px 18px 17px; border-radius: 0 0 20px 20px; box-shadow: 0 6px 22px rgba(11,94,87,.22);">
       <div style="display: flex; align-items: center; gap: 12px;">
         <div style="width: 42px; height: 42px; border-radius: 13px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.24); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -288,7 +331,7 @@
       <!-- ===================== LOGIN ===================== -->
       <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
       <div style="padding: 28px 18px 60px; max-width: 476px; margin: 0 auto;">
-        <form onSubmit="{{ onLogin }}" style="background: #fff; border-radius: 20px; padding: 22px 20px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 8px 26px rgba(15,28,34,.07);">
+        <form onSubmit="{{ onLogin }}" style="background: #fff; border-radius: 20px; padding: 22px 20px; box-shadow: var(--card);">
           <div style="font-size: 18px; font-weight: 700; color: #16232b;">เข้าใช้งาน</div>
           <div style="font-size: 13px; color: #5c6c76; margin-top: 4px; line-height: 1.55;">{{ loginHint }}</div>
           <label style="display: block; margin-top: 18px;">
@@ -302,7 +345,7 @@
           <sc-if value="{{ hasLoginErr }}" hint-placeholder-val="{{ false }}">
             <div role="alert" style="margin-top: 13px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; line-height: 1.5; background: #fee2e2; color: #a93226;">{{ loginErr }}</div>
           </sc-if>
-          <button type="submit" style="width: 100%; margin-top: 18px; padding: 15px; border-radius: 14px; background: #0f766e; opacity: {{ loginOpacity }}; color: #fff; font-weight: 700; font-size: 15px;">{{ loginBtn }}</button>
+          <button type="submit" style="width: 100%; margin-top: 18px; padding: 15px; border-radius: 14px; background: var(--pri); box-shadow: var(--pri-sh); opacity: {{ loginOpacity }}; color: #fff; font-weight: 700; font-size: 15px;">{{ loginBtn }}</button>
         </form>
       </div>
       </sc-if>
@@ -348,7 +391,7 @@
 
           <!-- camera controls -->
           <div style="display: flex; gap: 9px; margin-top: 12px; align-items: stretch;">
-            <button onClick="{{ onToggleCamera }}" style="flex: 1; padding: 15px; border-radius: 15px; font-size: 14.5px; font-weight: 700; color: #fff; background: {{ camBtnBg }}; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 4px 14px {{ camBtnShadow }}; white-space: nowrap;">
+            <button onClick="{{ onToggleCamera }}" style="flex: 1; padding: 15px; border-radius: 15px; font-size: 14.5px; font-weight: 700; color: #fff; background: {{ camBtnBg }}; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: {{ camBtnShadow }}; white-space: nowrap;">
               <span dangerouslySetInnerHTML="{{ camBtnIcon }}" style="display: flex;"></span>
               {{ camBtnLabel }}
             </button>
@@ -363,14 +406,14 @@
           </div>
           <div style="margin-top: 12px;">
           <!-- manual entry -->
-          <div style="background: #fff; border-radius: 17px; padding: 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 16px rgba(15,28,34,.05);">
+          <div style="background: #fff; border-radius: 17px; padding: 14px; box-shadow: var(--card);">
             <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 9px;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"><path d="M4 7v10M8 7v10M12 7v10M16 7v10M20 7v10"/></svg>
               <div style="font-size: 12px; font-weight: 700; color: #55666f; white-space: nowrap;">ยิงบาร์โค้ด หรือพิมพ์ค้นหา</div>
             </div>
             <form onSubmit="{{ onManualSubmit }}" style="display: flex; gap: 8px;">
               <input ref="{{ manualRef }}" value="{{ manualCode }}" onChange="{{ onManualChange }}" placeholder="รหัส เลขท้าย หรือชื่อ" enterkeyhint="search" style="flex: 1; min-width: 0; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #dde4ea; font-size: 16px; background: #f7f9fb; color: #16232b;">
-              <button type="submit" style="padding: 0 20px; border-radius: 13px; background: #0f766e; color: #fff; font-weight: 700; font-size: 14px;">ค้นหา</button>
+              <button type="submit" style="padding: 0 20px; border-radius: 13px; background: var(--pri); box-shadow: var(--pri-sh); color: #fff; font-weight: 700; font-size: 14px;">ค้นหา</button>
             </form>
           </div>
 
@@ -382,7 +425,7 @@
           <sc-if value="{{ hasRecent }}" hint-placeholder-val="{{ false }}">
             <div style="margin-top: 9px; display: flex; flex-direction: column; gap: 8px;">
               <sc-for list="{{ recentScans }}" as="r" hint-placeholder-count="2">
-                <button onClick="{{ r.onOpen }}" style="text-align: left; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04); animation: riseIn .25s ease;">
+                <button onClick="{{ r.onOpen }}" style="text-align: left; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: var(--card); animation: riseIn .25s ease;">
                   <span style="width: 34px; height: 34px; border-radius: 11px; background: {{ r.dotBg }}; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
                     <span style="width: 9px; height: 9px; border-radius: 50%; background: {{ r.dotColor }};"></span>
                   </span>
@@ -418,7 +461,7 @@
           <div class="listbar">
           <div style="position: relative;">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#93a3ae" stroke-width="2.2" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
-            <input value="{{ searchTerm }}" onChange="{{ onSearchChange }}" placeholder="ค้นหารหัส หรือชื่อทรัพย์สิน" style="width: 100%; padding: 14px 14px 14px 40px; border-radius: 15px; border: none; font-size: 14px; background: #fff; color: #16232b; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+            <input value="{{ searchTerm }}" onChange="{{ onSearchChange }}" placeholder="ค้นหารหัส หรือชื่อทรัพย์สิน" style="width: 100%; padding: 14px 14px 14px 40px; border-radius: 15px; border: none; font-size: 14px; background: #fff; color: #16232b; box-shadow: var(--card);">
           </div>
 
           <div class="filters">
@@ -450,7 +493,7 @@
           <sc-if value="{{ isSmall }}" hint-placeholder-val="{{ true }}">
           <div class="cards">
             <sc-for list="{{ visibleList }}" as="it" hint-placeholder-count="6">
-              <button onClick="{{ it.onOpen }}" style="text-align: left; display: flex; align-items: center; gap: 11px; background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+              <button onClick="{{ it.onOpen }}" style="text-align: left; display: flex; align-items: center; gap: 11px; background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: var(--card);">
                 <span style="width: 3px; align-self: stretch; border-radius: 999px; background: {{ it.badgeColor }}; flex-shrink: 0;"></span>
                 <span style="flex: 1; min-width: 0;">
                   <span class="mono" style="display: block; font-size: 13px; font-weight: 600; color: #16232b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ it.code }}</span>
@@ -475,7 +518,7 @@
         <!-- ===================== PROGRESS VIEW ===================== -->
         <sc-if value="{{ isProgress }}" hint-placeholder-val="{{ false }}">
         <div>
-          <div style="background: linear-gradient(135deg, #0f766e, #0b5e57); border-radius: 20px; padding: 21px; color: #fff; box-shadow: 0 8px 26px rgba(11,94,87,.22);">
+          <div style="background: var(--hero); border-radius: 20px; padding: 21px; color: #fff; box-shadow: 0 8px 26px rgba(11,94,87,.22);">
             <div style="font-size: 12.5px; opacity: .8; font-weight: 600; letter-spacing: .2px;">ความคืบหน้าการตรวจนับ</div>
             <div style="display: flex; align-items: baseline; gap: 9px; margin-top: 5px;">
               <span style="font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -1px;" class="mono">{{ pct }}%</span>
@@ -488,7 +531,7 @@
 
           <div class="stats">
             <sc-for list="{{ statCards }}" as="s" hint-placeholder-count="4">
-              <div style="background: #fff; border-radius: 15px; padding: 14px 15px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+              <div style="background: #fff; border-radius: 15px; padding: 14px 15px; box-shadow: var(--card);">
                 <div style="display: flex; align-items: center; gap: 7px;">
                   <span style="width: 9px; height: 9px; border-radius: 3px; background: {{ s.color }};"></span>
                   <span style="font-size: 12px; color: #5c6c76; font-weight: 600; white-space: nowrap;">{{ s.label }}</span>
@@ -506,7 +549,7 @@
           </div>
           <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 9px;">
             <sc-for list="{{ floorProgress }}" as="f" hint-placeholder-count="5">
-              <div style="background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+              <div style="background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: var(--card);">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
                   <span style="font-size: 13px; font-weight: 600; color: #223038;">{{ f.floor }}</span>
                   <span class="mono" style="font-size: 12px; color: #8695a0; white-space: nowrap;">{{ f.checked }}/{{ f.total }} · {{ f.pct }}%</span>
@@ -526,7 +569,7 @@
           </div>
           <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 9px;">
             <sc-for list="{{ workProgress }}" as="w" hint-placeholder-count="3">
-              <div style="background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 3px 10px rgba(15,28,34,.04);">
+              <div style="background: #fff; border-radius: 14px; padding: 13px 14px; box-shadow: var(--card);">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px;">
                   <span style="font-size: 13px; font-weight: 600; color: #223038; line-height: 1.35;">{{ w.work }}</span>
                   <span class="mono" style="font-size: 12px; color: #8695a0; white-space: nowrap;">{{ w.checked }}/{{ w.total }} · {{ w.pct }}%</span>
@@ -543,7 +586,7 @@
         </sc-if>
         <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
         <div class="two set">
-          <div style="background: #fff; border-radius: 17px; padding: 17px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+          <div style="background: #fff; border-radius: 17px; padding: 17px; box-shadow: var(--card);">
             <div style="font-size: 14px; font-weight: 700; color: #223038;">ผู้ตรวจ</div>
             <div style="display: flex; align-items: center; gap: 12px; margin-top: 9px;">
               <div style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: #16232b; overflow-wrap: anywhere;">{{ checkerName }}</div>
@@ -551,27 +594,27 @@
             </div>
           </div>
 
-          <div style="background: #fff; border-radius: 17px; padding: 17px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05); margin-top: 12px;">
+          <div style="background: #fff; border-radius: 17px; padding: 17px; box-shadow: var(--card); margin-top: 12px;">
             <div style="font-size: 14px; font-weight: 700; color: #223038;">การซิงค์</div>
             <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px;"><span style="color: #5c6c76;">สถานะ</span><span style="font-weight: 600; text-align: right;">{{ connLabel }}</span></div>
             <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px;"><span style="color: #5c6c76;">ซิงค์ล่าสุด</span><span style="font-weight: 600; text-align: right;">{{ lastSyncLabel }}</span></div>
             <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px;"><span style="color: #5c6c76;">รอส่งขึ้นระบบ</span><span style="font-weight: 600; text-align: right;">{{ pendingLabel }}</span></div>
-            <button onClick="{{ onSyncNow }}" style="width: 100%; margin-top: 13px; padding: 12px; border-radius: 12px; background: #0f766e; color: #fff; font-weight: 700; font-size: 13.5px;">ซิงค์ตอนนี้</button>
+            <button onClick="{{ onSyncNow }}" style="width: 100%; margin-top: 13px; padding: 12px; border-radius: 12px; background: var(--pri); box-shadow: var(--pri-sh); color: #fff; font-weight: 700; font-size: 13.5px;">ซิงค์ตอนนี้</button>
           </div>
 
-          <div style="background: #fff; border-radius: 17px; padding: 17px; margin-top: 12px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+          <div style="background: #fff; border-radius: 17px; padding: 17px; margin-top: 12px; box-shadow: var(--card);">
             <div style="font-size: 14px; font-weight: 700; color: #223038;">สำรอง / ส่งออกข้อมูล</div>
             <div style="font-size: 12px; color: #5c6c76; margin-top: 3px; line-height: 1.55;">ดาวน์โหลดผลการตรวจของทุกคนเป็นไฟล์ CSV เปิดใน Excel ได้</div>
-            <button onClick="{{ onExport }}" style="width: 100%; margin-top: 11px; padding: 11px; border-radius: 11px; background: #1a2230; color: #fff; font-weight: 600; font-size: 13.5px;">ส่งออก CSV ({{ checkedLabel }} รายการที่ตรวจ)</button>
+            <button onClick="{{ onExport }}" style="width: 100%; margin-top: 11px; padding: 11px; border-radius: 11px; background: linear-gradient(180deg, #33424d, #1a252d); box-shadow: 0 1px 0 rgba(255,255,255,.16) inset, 0 3px 0 #0f171c, 0 8px 16px rgba(15,23,28,.2); color: #fff; font-weight: 600; font-size: 13.5px;">ส่งออก CSV ({{ checkedLabel }} รายการที่ตรวจ)</button>
           </div>
 
-          <div style="background: #fff; border-radius: 17px; padding: 17px; margin-top: 12px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+          <div style="background: #fff; border-radius: 17px; padding: 17px; margin-top: 12px; box-shadow: var(--card);">
             <div style="font-size: 14px; font-weight: 700; color: #223038;">รูปภาพครุภัณฑ์</div>
             <div style="font-size: 12px; color: #8695a0; margin-top: 3px; line-height: 1.55;">แอปดึง “รหัสกลุ่ม” จากต้นชื่อทรัพย์สิน (เช่น PCH-14, TP-04B) แล้วเปิดรูปจาก [โฟลเดอร์]/[รหัสกลุ่ม].jpg อัตโนมัติ — วางรูปไว้ในโฟลเดอร์ images/ ของเว็บ ปกติไม่ต้องแก้ค่านี้</div>
             <input value="{{ imgBase }}" onChange="{{ onImgBaseChange }}" placeholder="images/" class="mono" style="width: 100%; margin-top: 11px; padding: 11px 13px; border-radius: 11px; border: 1.5px solid #dde3ec; font-size: 12px; background: #f8fafc;">
           </div>
 
-          <div style="background: #fff; border-radius: 17px; padding: 17px; margin-top: 12px; box-shadow: 0 1px 2px rgba(15,28,34,.04), 0 4px 14px rgba(15,28,34,.05);">
+          <div style="background: #fff; border-radius: 17px; padding: 17px; margin-top: 12px; box-shadow: var(--card);">
             <div style="font-size: 14px; font-weight: 700; color: #223038;">ฐานข้อมูล</div>
             <div style="display: flex; justify-content: space-between; margin-top: 9px; font-size: 13px;"><span style="color: #6b7688;">ครุภัณฑ์ทั้งหมด</span><span class="mono" style="font-weight: 600;">{{ totalLabel }}</span></div>
             <div style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px;"><span style="color: #6b7688;">ตรวจแล้ว</span><span class="mono" style="font-weight: 600;">{{ checkedLabel }}</span></div>
@@ -624,7 +667,7 @@
             <div class="dlg-form">
               <div class="dlg-status">
                 <sc-for list="{{ statusOptions }}" as="o" hint-placeholder-count="3">
-                  <button onClick="{{ o.onClick }}" aria-pressed="{{ o.pressed }}" style="background: {{ o.bg }}; color: {{ o.textColor }}; box-shadow: inset 0 0 0 {{ o.bw }} {{ o.border }};"><small>{{ o.top }}</small>{{ o.main }}</button>
+                  <button type="button" class="{{ o.cls }}" onClick="{{ o.onClick }}" aria-pressed="{{ o.pressed }}" style="--c: {{ o.color }}; --t: {{ o.tint }}; color: {{ o.textColor }};"><span class="trk"><span class="knb"></span></span><span class="lbl"><small>{{ o.top }}</small>{{ o.main }}</span></button>
                 </sc-for>
               </div>
               <div class="dlg-loc">
@@ -660,7 +703,7 @@
             </div>
           </div>
           <div class="dlg-foot">
-            <button onClick="{{ onSaveCurrent }}" style="background: {{ saveBtnBg }};">{{ saveBtnLabel }}</button>
+            <button class="{{ saveCls }}" onClick="{{ onSaveCurrent }}">{{ saveBtnLabel }}</button>
           </div>
         </div>
       </div>
@@ -692,7 +735,7 @@ const STATUS_ORDER = ['ติดแล้ว พื้นผิวปกติ',
 // ===== การเชื่อมต่อ Supabase (anon key เป็นคีย์สาธารณะ ข้อมูลเปิดได้เมื่อมี PIN เท่านั้น) =====
 const SB_URL = 'https://rduvaovnnrifdgrfeumr.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkdXZhb3ZubnJpZmRncmZldW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDc4NDEsImV4cCI6MjA5NjU4Mzg0MX0.rJSn9XZC-_QCsUUI0wtoXwA-qLSzbPRoICUkS8Ar39o';
-const APP_VERSION = '2026.12.29-6';   // ต้องตรงกับ version.json
+const APP_VERSION = '2026.12.29-7';   // ต้องตรงกับ version.json
 const POLL_MS = 20000;            // ดึงผลของเครื่องอื่นทุก 20 วินาที (เฉพาะส่วนที่เปลี่ยน)
 const PULL_SIZE = 4000;
 const LS_PENDING = 'assetchecking.pending.v1';
@@ -1379,7 +1422,7 @@ class Component extends DCLogic {
       return {
         label, icon: { __html: ICONS[ic] },
         color: active ? '#0f766e' : '#5c6c76',
-        bg: active ? '#e2f0ee' : 'transparent',
+        bg: active ? 'linear-gradient(180deg, #e9f6f3, #cfe9e4)' : 'transparent',
         onClick: () => { if (id !== 'scan' && s.cameraOn) this.stopCamera(); this.setState({ view: id }); if (id === 'scan') this.focusSearch(); },
       };
     });
@@ -1422,7 +1465,7 @@ class Component extends DCLogic {
     const statusFilters = statusFilterDefs.map(([id, label]) => {
       const active = s.filterStatus === id;
       return { label, onClick: () => this.setState({ filterStatus: id, listLimit: 50 }),
-        bg: active ? '#0f766e' : '#fff', color: active ? '#fff' : '#55666f', border: active ? '#0f766e' : '#e0e7eb' };
+        bg: active ? 'var(--pri)' : 'linear-gradient(180deg, #fff, #f4f8f9)', color: active ? '#fff' : '#44555e', border: active ? 'transparent' : '#d5dfe4' };
     });
     if (this._floorRev !== s.rev) { this._floorRev = s.rev; this._floorOpts = [...new Set(s.assets.map(a => a._floor).filter(Boolean))].sort((a, b) => floorNum(a) - floorNum(b)); }
     const floorFilterOpts = this._floorOpts;
@@ -1445,7 +1488,7 @@ class Component extends DCLogic {
     const cur = s.current;
     const d = s.draft || {};
     let detailFields = [], statusOptions = [], curAlreadyChecked = false, curPrevLabel = '', curPrevStatus = '', curPrevBg = '', curPrevColor = '';
-    let saveBtnBg = '#0f766e', saveBtnLabel = 'บันทึกผลการตรวจ', saveBtnOpacity = 1;
+    let saveOff = false, saveBtnBg = 'var(--pri)', saveBtnLabel = 'บันทึกผลการตรวจ', saveBtnOpacity = 1;
     if (cur) {
       const g = v => this.clean(v);
       const f = [
@@ -1455,14 +1498,14 @@ class Component extends DCLogic {
       detailFields = f.map((x, i) => ({ label: x[0], value: x[1] ? x[1] : '—', border: i === f.length - 1 ? 'transparent' : '#f0f2f5' }));
       statusOptions = STATUS_ORDER.map(st => {
         const m = STATUS[st]; const sel = d.status === st;
-        return { onClick: () => this.setDraftStatus(st), pressed: sel ? 'true' : 'false',
+        return { onClick: () => this.setDraftStatus(sel ? '' : st), cls: 'sw' + (sel ? ' on' : ''), pressed: sel ? 'true' : 'false',
           top: st === 'ไม่พบ' ? 'หาแล้ว' : 'ติดแล้ว', main: st === 'ไม่พบ' ? 'ไม่พบ' : 'ผิว' + m.short,
-          border: sel ? m.color : '#cfd9df', bw: sel ? '2.5px' : '1.5px', bg: sel ? m.bg : '#fff', textColor: sel ? m.ink : '#33454e' };
+          color: m.color, tint: m.bg, textColor: sel ? m.ink : '#33454e' };
       });
       const prev = this.effStatus(cur.code);
       if (prev) { curAlreadyChecked = true; curPrevStatus = prev; const pm = STATUS[prev] || {}; curPrevBg = pm.bg || '#fff3da'; curPrevColor = pm.ink || '#7a5200';
         curPrevLabel = 'ตรวจแล้ว: ' + (pm.short || prev) + (last ? ' · ' + last.by + ' ' + this.when(last.at) : '') + (pend ? ' (รอส่ง)' : ''); }
-      if (!d.status) { saveBtnBg = '#6b7c86'; saveBtnOpacity = .8; saveBtnLabel = 'เลือกสถานะก่อนบันทึก'; }
+      if (!d.status) { saveBtnBg = '#6b7c86'; saveOff = true; saveBtnOpacity = .8; saveBtnLabel = 'เลือกสถานะก่อนบันทึก'; }
       else { saveBtnLabel = 'บันทึก: ' + (STATUS[d.status] ? STATUS[d.status].short : d.status); }
     }
 
@@ -1514,8 +1557,8 @@ class Component extends DCLogic {
       cameraOn: s.cameraOn, cameraOff: !s.cameraOn,
       videoDisplay: s.cameraOn ? 'block' : 'none',
       camBtnLabel: s.cameraOn ? 'หยุดกล้อง' : 'เปิดกล้องสแกน',
-      camBtnBg: s.cameraOn ? '#b3261e' : '#0f766e',
-      camBtnShadow: s.cameraOn ? 'rgba(179,38,30,.26)' : 'rgba(15,118,110,.26)',
+      camBtnBg: s.cameraOn ? 'var(--red)' : 'var(--pri)',
+      camBtnShadow: s.cameraOn ? 'var(--red-sh)' : 'var(--pri-sh)',
       camBtnIcon: { __html: s.cameraOn
         ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
         : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>' },
@@ -1565,7 +1608,7 @@ class Component extends DCLogic {
       micIcon: { __html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' },
       onDraftRoom: e => this.setDraft('room', e.target.value),
       onSaveCurrent: () => this.saveCurrent(), onCloseDetail: () => this.closeDetail(),
-      saveBtnBg, saveBtnLabel, saveBtnOpacity, stopProp: e => e.stopPropagation(),
+      saveCls: saveOff ? 'save off' : 'save', saveBtnBg, saveBtnLabel, saveBtnOpacity, stopProp: e => e.stopPropagation(),
       roomOpts: s.options.rooms,
       // settings
       onExport: () => this.exportCsv(), onResetLocal: () => this.resetLocal(),
