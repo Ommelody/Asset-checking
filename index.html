@@ -217,6 +217,25 @@
     @media (min-width: 700px) and (min-height: 740px) { .dlg-form { gap: 16px; } .dlg-loc { gap: 11px; } .dlg-status button { min-height: 80px; } .mic { width: 60px; height: 54px; } }
     @media (max-height: 600px) { .mic { height: 40px; } }
     @media (min-width: 700px) and (max-height: 600px) { .dlg-loc { grid-template-columns: 2fr 3fr; } .f-room { grid-column: 1 / -1; } }
+    /* ----- ช่องพิมพ์ค้นหาและเลือก ----- */
+    .cbx-top { display: flex; align-items: center; justify-content: space-between; } .cbx-top label, .f-room > label { font-size: 12.5px; color: #55666f; font-weight: 600; }
+    .cbx-done { display: none; }
+    .cbx { position: relative; } .cbx svg { position: absolute; right: 11px; bottom: 0; height: 100%; color: #64757f; pointer-events: none; }
+    .dlg-loc .cbx input { padding-right: 36px; } .dlg-loc input:disabled { background: #e9eef1; opacity: 1; } .dlg-loc input:disabled::placeholder { color: #55666f; }
+    .bad .cbx input { border-color: #c0392b; background: #fff5f4; }
+    .pop { position: fixed; z-index: 60; overflow-y: auto; overscroll-behavior: contain; background: #fff; border-radius: 12px; padding: 5px; box-shadow: 0 0 0 1px #cfd9df, 0 14px 40px rgba(8,20,26,.24); }
+    .opt { display: flex; gap: 10px; align-items: baseline; min-height: 42px; padding: 9px 11px; border-radius: 8px; font-size: 15px; line-height: 1.45; color: #1d2b33; cursor: pointer; }
+    .opt b { flex: none; min-width: 52px; font-weight: 700; color: #0b5e57; } .opt b:empty { display: none; } .opt span { min-width: 0; overflow-wrap: anywhere; }
+    .opt.hi, .opt:hover { background: #dff0ed; } .opt.cur span { font-weight: 700; }
+    .opt.act2 { color: #0f766e; font-weight: 600; } .opt.note { min-height: 0; padding: 8px 11px 4px; font-size: 13px; color: #55666f; cursor: default; background: none; }
+    @media (max-width: 699px) {   /* มือถือ: ช่องที่พิมพ์ขึ้นไปบนสุด รายการอยู่ใต้ช่อง ไม่โดนแป้นพิมพ์บัง */
+      .dlg.picking { height: 100vh; height: 100dvh; border-radius: 0; animation: none; }
+      .picking .dlg-head, .picking .dlg-prev, .picking .dlg-info, .picking .dlg-status, .picking .dlg-foot, .picking .f-room, .picking .cb:not(.act) { display: none; }
+      .picking .dlg-body { display: flex; flex-direction: column; overflow: hidden; padding: calc(12px + env(safe-area-inset-top)) 14px 0; }
+      .picking .dlg-form { display: flex; flex-direction: column; flex: 1; min-height: 0; } .picking .cbx-top label { font-size: 17px; color: #16232b; font-weight: 700; }
+      .picking .cbx-done { display: block; min-height: 40px; padding: 0 14px; margin-right: -6px; font-size: 16px; font-weight: 700; color: #0f766e; }
+      .pop { position: static; width: auto !important; max-height: none !important; flex: 1; min-height: 0; padding-bottom: 46vh; border-radius: 12px 12px 0 0; } .opt { min-height: 50px; font-size: 16px; align-items: center; }
+    }
     @media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } .dlg, .dlg-back { animation: none; } }
     /* ซ่อนแถบ error overlay ของตัวแพ็กไฟล์ (bundle) ไม่ให้บังปุ่มบันทึก */
     #__bundler_err, #__bundler_loading { display: none !important; }
@@ -609,18 +628,20 @@
                 </sc-for>
               </div>
               <div class="dlg-loc">
-                <label class="f-floor">ชั้น
-                  <select name="floor" value="{{ draftFloor }}" onChange="{{ onDraftFloor }}">
-                    <option value="">เลือกชั้น</option>
-                    <sc-for list="{{ floorChoices }}" as="fl" hint-placeholder-count="0"><option value="{{ fl }}">{{ fl }}</option></sc-for>
-                  </select>
-                </label>
-                <label class="f-dept">แผนก
-                  <select name="dept" value="{{ draftDept }}" onChange="{{ onDraftDept }}" disabled="{{ deptLocked }}">
-                    <option value="">{{ deptHint }}</option>
-                    <sc-for list="{{ deptChoices }}" as="dp" hint-placeholder-count="0"><option value="{{ dp.v }}">{{ dp.t }}</option></sc-for>
-                  </select>
-                </label>
+                <div class="{{ clsFloor }}">
+                  <div class="cbx-top"><label for="floor-in">ชั้น</label><button type="button" class="cbx-done" onClick="{{ onComboDone }}">เสร็จ</button></div>
+                  <div class="cbx">
+                    <input id="floor-in" name="floor" role="combobox" aria-expanded="{{ expFloor }}" aria-controls="combo-list" aria-autocomplete="list" value="{{ txtFloor }}" placeholder="{{ hintFloor }}" onFocus="{{ onFocusFloor }}" onClick="{{ onFocusFloor }}" onBlur="{{ onComboBlur }}" onChange="{{ onComboType }}" onKeyDown="{{ onComboKey }}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                  </div>
+                </div>
+                <div class="{{ clsDept }}">
+                  <div class="cbx-top"><label for="dept-in">แผนก</label><button type="button" class="cbx-done" onClick="{{ onComboDone }}">เสร็จ</button></div>
+                  <div class="cbx">
+                    <input id="dept-in" name="dept" role="combobox" aria-expanded="{{ expDept }}" aria-controls="combo-list" aria-autocomplete="list" value="{{ txtDept }}" placeholder="{{ hintDept }}" onFocus="{{ onFocusDept }}" onClick="{{ onFocusDept }}" onBlur="{{ onComboBlur }}" onChange="{{ onComboType }}" onKeyDown="{{ onComboKey }}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" disabled="{{ deptLocked }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                  </div>
+                </div>
                 <div class="f-room">
                   <label for="room-in">ห้อง</label>
                   <div class="roomrow">
@@ -629,6 +650,13 @@
                   </div>
                 </div>
               </div>
+              <sc-if value="{{ comboOpen }}" hint-placeholder-val="{{ false }}">
+                <div class="pop" id="combo-list" role="listbox" onMouseDown="{{ onPopDown }}" style="left: {{ popLeft }}; width: {{ popWidth }}; top: {{ popTop }}; bottom: {{ popBottom }}; max-height: {{ popMax }};">
+                  <sc-for list="{{ comboRows }}" as="o" hint-placeholder-count="0">
+                    <div class="{{ o.cls }}" role="{{ o.role }}" aria-selected="{{ o.sel }}" onClick="{{ o.pick }}"><b>{{ o.code }}</b><span>{{ o.text }}</span></div>
+                  </sc-for>
+                </div>
+              </sc-if>
             </div>
           </div>
           <div class="dlg-foot">
@@ -664,7 +692,7 @@ const STATUS_ORDER = ['ติดแล้ว พื้นผิวปกติ',
 // ===== การเชื่อมต่อ Supabase (anon key เป็นคีย์สาธารณะ ข้อมูลเปิดได้เมื่อมี PIN เท่านั้น) =====
 const SB_URL = 'https://rduvaovnnrifdgrfeumr.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkdXZhb3ZubnJpZmRncmZldW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDc4NDEsImV4cCI6MjA5NjU4Mzg0MX0.rJSn9XZC-_QCsUUI0wtoXwA-qLSzbPRoICUkS8Ar39o';
-const APP_VERSION = '2026.12.29-5';   // ต้องตรงกับ version.json
+const APP_VERSION = '2026.12.29-6';   // ต้องตรงกับ version.json
 const POLL_MS = 20000;            // ดึงผลของเครื่องอื่นทุก 20 วินาที (เฉพาะส่วนที่เปลี่ยน)
 const PULL_SIZE = 4000;
 const LS_PENDING = 'assetchecking.pending.v1';
@@ -779,8 +807,10 @@ class Component extends DCLogic {
     this._onWake = () => { if (!document.hidden) this.sync(true); };
     document.addEventListener('visibilitychange', this._onWake);
     window.addEventListener('online', this._onWake);
-    this._onKey = e => { if (e.key !== 'Escape' || !this.state.current) return; if (this.state.zoomed) this.setState({ zoomed: false }); else this.closeDetail(); };
+    this._onKey = e => { if (e.key !== 'Escape' || !this.state.current) return; if (this.state.combo) this.setState({ combo: null }); else if (this.state.zoomed) this.setState({ zoomed: false }); else this.closeDetail(); };
     document.addEventListener('keydown', this._onKey);
+    this._onView = () => { const c = this.state.combo; if (c) this.setState({ combo: { ...c, pos: this.comboPos(c.f) } }); };
+    window.addEventListener('resize', this._onView); if (window.visualViewport) window.visualViewport.addEventListener('resize', this._onView);
     this._poll = setInterval(this._onWake, POLL_MS);
     this._mq = window.matchMedia('(min-width: 1100px)');
     this._onMq = () => this.setState({ isPc: this._mq.matches });
@@ -791,6 +821,7 @@ class Component extends DCLogic {
     this.boot(session);
   }
   componentWillUnmount() {
+    window.removeEventListener('resize', this._onView); if (window.visualViewport) window.visualViewport.removeEventListener('resize', this._onView);
     this.stopCamera(); clearInterval(this._poll); clearInterval(this._verT);
     this._mq.removeEventListener('change', this._onMq); document.removeEventListener('visibilitychange', this._onVer);
     document.removeEventListener('keydown', this._onKey);
@@ -1048,10 +1079,64 @@ class Component extends DCLogic {
     this._draftTouched = true;
     this.setState({ deptMore: false, draft: { ...this.state.draft, floor, dept: d && d.floor && d.floor === floor ? cur : '' } });
   }
-  setDept(v, el) {
-    if (v !== '__more') { this.setDraft('dept', v); return; }
-    this.setState({ deptMore: true });
-    setTimeout(() => { try { el.showPicker(); } catch (e) {} }, 60);
+  // ---------- ช่องพิมพ์ค้นหา (ชั้น / แผนก) ----------
+  isPhone() { return window.matchMedia('(max-width: 699px)').matches; }
+  comboPos(f) {      // จอใหญ่: วางรายการใต้ช่อง หรือเหนือช่องถ้าที่ไม่พอ
+    const el = document.getElementById(f + '-in'); if (!el) return null;
+    const r = el.getBoundingClientRect(), v = window.visualViewport, bottom = v ? v.offsetTop + v.height : innerHeight, top = v ? v.offsetTop : 0;
+    const below = bottom - r.bottom - 12, above = r.top - top - 12, up = below < 200 && above > below;
+    return { left: r.left + 'px', width: r.width + 'px', top: up ? 'auto' : r.bottom + 4 + 'px', bottom: up ? innerHeight - r.top + 4 + 'px' : 'auto', max: Math.max(120, Math.min(330, up ? above : below)) + 'px' };
+  }
+  openCombo(f, el) {
+    const c = this.state.combo;
+    if (c && c.f === f) return;
+    this._comboAt = Date.now();
+    const typed = (this.state.typed || {})[f];
+    this.setState({ combo: { f, q: typed || null, hi: typed ? 0 : -1, pos: this.comboPos(f) } });
+    if (el && !typed) setTimeout(() => { try { el.select(); } catch (e) {} }, 0);
+  }
+  comboMatches(f, q) {
+    const d = this.state.draft || {}, t = String(q || '').trim().toUpperCase();
+    if (f === 'floor') {
+      const all = [...new Set([...this.state.options.floors, d.floor].filter(Boolean))].map(v => ({ v, code: '', text: v }));
+      if (!t) return { list: all, extra: [] };
+      if (/^(B|G?B1?)$/.test(t)) return { list: all.filter(x => x.v.includes('ใต้ดิน')), extra: [] };
+      const num = t.replace(/^(ชั้น|FL\.?|F\.?)\s*/, '');
+      const rank = x => { const n = x.v.replace(/^ชั้น\s*/, '').toUpperCase(); return n === num ? 0 : n.startsWith(num) ? 1 : n.includes(num) ? 2 : 9; };
+      return { list: all.map(x => [rank(x), x]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]), extra: [] };
+    }
+    const words = t.replace(/ : /g, ' ').split(/\s+/).filter(Boolean);
+    const hit = x => { const h = (x.code + ' ' + x.name).toUpperCase(); return words.every(w => h.includes(w)); };
+    const row = x => ({ v: this.deptText(x), code: x.code, text: x.name });
+    const order = l => t ? l.filter(hit).sort((a, b) => (b.code.toUpperCase().startsWith(t) ? 1 : 0) - (a.code.toUpperCase().startsWith(t) ? 1 : 0)) : l;
+    const all = this.state.options.depts;
+    return { list: order(all.filter(x => x.floor && x.floor === d.floor)).map(row), extra: order(all.filter(x => !x.floor)).map(row), other: t ? all.filter(x => x.floor && x.floor !== d.floor && hit(x)) : [] };
+  }
+  pickCombo(f, v) {
+    const typed = { ...(this.state.typed || {}), [f]: '' };
+    if (f === 'floor') { typed.dept = ''; if (v !== this.state.draft.floor) this.setFloor(v); } else this.setDraft('dept', v);
+    this.setState({ combo: null, typed });
+    const el = document.getElementById(f + '-in'); if (el) el.blur();
+    if (f === 'floor' && v && this.state.isPc) setTimeout(() => { const n = document.getElementById('dept-in'); if (n && this.state.draft && !this.state.draft.dept) n.focus(); }, 60);
+  }
+  settleCombo() {      // ออกจากช่อง: ตรงรายการเดียวเลือกให้เลย ไม่ชัดเจนให้ผู้ตรวจเลือกเอง
+    const c = this.state.combo; if (!c) return;
+    const close = typed => this.setState({ combo: null, typed: { ...(this.state.typed || {}), [c.f]: typed } });
+    if (c.q == null) return close('');
+    const q = c.q.trim();
+    if (!q) return this.state.draft[c.f] ? this.pickCombo(c.f, '') : close('');
+    const Q = q.toUpperCase();
+    if (Q === String(this.state.draft[c.f]).toUpperCase()) return close('');
+    const m = this.comboMatches(c.f, q), all = [...m.list, ...m.extra];
+    const exact = all.find(x => x.v.toUpperCase() === Q || x.code.toUpperCase() === Q || (c.f === 'floor' && x.v.replace(/^ชั้น\s*/, '') === q));
+    const one = exact || (all.length === 1 ? all[0] : null);
+    if (one) this.pickCombo(c.f, one.v); else close(q);
+  }
+  comboKey(e) {
+    const c = this.state.combo; if (!c) { if (e.key === 'ArrowDown') this.openCombo(e.target.name, e.target); return; }
+    const n = (this._comboPicks || []).length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (n) this.setState({ combo: { ...c, hi: (Math.max(c.hi, e.key === 'ArrowUp' ? 0 : -1) + (e.key === 'ArrowDown' ? 1 : n - 1)) % n } }); }
+    else if (e.key === 'Enter') { e.preventDefault(); const p = this._comboPicks[c.hi]; if (p) p(); else this.settleCombo(); }
   }
   // ---------- พูดชื่อห้อง ----------
   toggleMic() {
@@ -1081,7 +1166,7 @@ class Component extends DCLogic {
     asset = this.index.get(this.norm(asset.code)) || asset;
     this._draftTouched = false;
     this.stopMic();
-    this.setState({ current: asset, draft: this.draftFor(asset), zoomed: false, infoOpen: false, deptMore: false, imgUrl: '', imgStatus: this.imgCodeFor(asset.name) ? 'loading' : 'none' });
+    this.setState({ current: asset, draft: this.draftFor(asset), zoomed: false, infoOpen: false, deptMore: false, combo: null, typed: {}, imgUrl: '', imgStatus: this.imgCodeFor(asset.name) ? 'loading' : 'none' });
     const ic = this.imgCodeFor(asset.name);
     if (ic) this.resolveImage(ic);
     this.sync(true);
@@ -1105,7 +1190,9 @@ class Component extends DCLogic {
   setDraft(field, val) { this._draftTouched = true; this.setState({ draft: { ...this.state.draft, [field]: val } }); }
 
   async saveCurrent() {
-    const cur = this.state.current, d = this.state.draft;
+    const cur = this.state.current, d = this.state.draft, open = this.state.typed || {};
+    const wrong = open.floor ? 'floor' : open.dept ? 'dept' : '';
+    if (cur && wrong) { this.showToast('err', wrong === 'floor' ? 'เลือกชั้นจากรายการก่อนบันทึก' : 'เลือกแผนกจากรายการก่อนบันทึก', 2400); const el = document.getElementById(wrong + '-in'); if (el) el.focus(); return; }
     if (!cur || !d || !d.status) { this.showToast('err', 'เลือกสถานะก่อนบันทึก', 1800); return; }
     const rec = { code: cur.code, status: d.status, floor: d.floor || '', dept: d.dept || '', room: d.room || '', by: this._session.name, at: new Date().toISOString() };
     const stored = this.setPending({ ...this._pending, [this.norm(cur.code)]: rec });
@@ -1265,7 +1352,11 @@ class Component extends DCLogic {
     const latest = s.assets.map(a => [at(a), a]).filter(x => x[0]).sort((x, y) => y[0] - x[0]).slice(0, 15).map(x => x[1]);
     return { checked, total, pct, statCards, floorProgress, workProgress, latest };
   }
-  componentDidUpdate() { document.body.style.overflow = this.state.current ? 'hidden' : ''; }
+  componentDidUpdate() {
+    document.body.style.overflow = this.state.current ? 'hidden' : '';
+    const c = this.state.combo; if (c && c.hi !== this._lastHi) { const el = document.querySelector('.opt.hi'); if (el) el.scrollIntoView({ block: 'nearest' }); }
+    this._lastHi = c ? c.hi : null;
+  }
   renderVals() {
     const s = this.state;
     const fmt = n => n.toLocaleString('en-US');
@@ -1375,12 +1466,25 @@ class Component extends DCLogic {
       else { saveBtnLabel = 'บันทึก: ' + (STATUS[d.status] ? STATUS[d.status].short : d.status); }
     }
 
-    const deptAll = s.options.depts, floorDepts = deptAll.filter(x => x.floor && x.floor === d.floor), noFloor = deptAll.filter(x => !x.floor);
-    const opt = x => ({ v: this.deptText(x), t: this.deptText(x) });
-    const showMore = !!s.deptMore || !floorDepts.length || (!!d.dept && noFloor.some(x => this.deptText(x) === d.dept));
-    const deptChoices = !cur || !d.floor ? [] : [...floorDepts, ...(showMore ? noFloor : [])].map(opt);
-    if (d.dept && !deptChoices.some(x => x.v === d.dept)) deptChoices.unshift({ v: d.dept, t: d.dept + ' (ค่าเดิม)' });
-    if (d.floor && !showMore && noFloor.length) deptChoices.push({ v: '__more', t: 'แสดงแผนกที่ยังไม่ระบุชั้น (' + noFloor.length + ')…' });
+    const cb = cur ? s.combo : null, typed = s.typed || {}, comboRows = [];
+    this._comboPicks = [];
+    if (cb) {
+      const m = this.comboMatches(cb.f, cb.q), q = (cb.q || '').trim(), hasFloor = m.list.length > 0;
+      const add = (o, pick, cls) => { const n = this._comboPicks.push(pick) - 1; comboRows.push({ code: o.code || '', text: o.text, pick, role: 'option', sel: n === cb.hi ? 'true' : 'false', cls: 'opt' + (n === cb.hi ? ' hi' : '') + (cls || '') }); };
+      const note = text => comboRows.push({ code: '', text, pick: () => {}, role: 'presentation', sel: 'false', cls: 'opt note' });
+      const opt = o => add(o, () => this.pickCombo(cb.f, o.v), o.v === d[cb.f] ? ' cur' : '');
+      m.list.forEach(opt);
+      if (cb.f === 'dept') {
+        const showExtra = q || s.deptMore || !hasFloor;
+        if (showExtra && m.extra.length) { note('แผนกที่ยังไม่ระบุชั้น'); m.extra.forEach(opt); }
+        else if (!q && m.extra.length) add({ text: 'แสดงแผนกที่ยังไม่ระบุชั้น (' + m.extra.length + ')' }, () => this.setState({ deptMore: true, combo: { ...cb, hi: -1 } }), ' act2');
+        if (q && m.other.length) note('อยู่ชั้นอื่น: ' + m.other.slice(0, 3).map(x => x.name + ' (' + x.floor + ')').join(', ') + (m.other.length > 3 ? ' และอีก ' + (m.other.length - 3) : ''));
+        if (q && ![...m.list, ...m.extra].some(x => x.v.toUpperCase() === q.toUpperCase())) add({ text: 'ใช้คำที่พิมพ์: ' + q }, () => this.pickCombo('dept', q), ' act2');
+      } else if (!hasFloor) note('ไม่พบชั้นนี้ ลองพิมพ์ตัวเลข เช่น 5');
+    }
+    const cbTxt = f => cb && cb.f === f && cb.q != null ? cb.q : typed[f] || d[f] || '';
+    const cbCls = f => 'cb' + (cb && cb.f === f ? ' act' : '') + (typed[f] && !(cb && cb.f === f) ? ' bad' : '');
+    const cbPos = (cb && cb.pos) || {};
 
     // toast
     const t = s.toast;
@@ -1443,22 +1547,26 @@ class Component extends DCLogic {
       imgEl: (cur && s.imgStatus === 'ok' && s.imgUrl) ? React.createElement('img', { src: s.imgUrl, alt: 'รูปครุภัณฑ์กลุ่ม ' + this.imgCodeFor(cur.name) }) : null,
       imgZoom: s.zoomed && s.imgUrl ? React.createElement('img', { src: s.imgUrl, alt: '' }) : null,
       zoomed: !!s.zoomed, onZoom: e => { e.stopPropagation(); this.setState({ zoomed: true }); }, onZoomClose: () => this.setState({ zoomed: false }),
-      latestRows, showLatest: latestRows.length > 0, isPc: !!s.isPc, isSmall: !s.isPc, shellClass: ready ? 'shell on' : 'shell', dlgClass: s.infoOpen ? 'dlg dlg-open' : 'dlg',
+      latestRows, showLatest: latestRows.length > 0, isPc: !!s.isPc, isSmall: !s.isPc, shellClass: ready ? 'shell on' : 'shell', dlgClass: 'dlg' + (s.infoOpen ? ' dlg-open' : '') + (cb ? ' picking' : ''),
       onToggleInfo: () => this.setState({ infoOpen: !s.infoOpen }),
-      onBackdrop: () => { if (!this._draftTouched) this.closeDetail(); },   // แก้ค้างอยู่ แตะพลาดนอกหน้าต่างจะไม่ปิด
+      onBackdrop: () => { if (s.combo || Date.now() - (this._comboAt || 0) < 500) return; if (!this._draftTouched) this.closeDetail(); },   // แก้ค้างอยู่ แตะพลาดนอกหน้าต่างจะไม่ปิด
       curPrevLabel,
-      floorChoices: [...new Set([...s.options.floors, d.floor].filter(Boolean))],
       curAlreadyChecked, curPrevStatus, curPrevBg, curPrevColor,
-      draftFloor: d.floor || '', draftDept: d.dept || '', draftRoom: d.room || '',
-      onDraftFloor: e => this.setFloor(e.target.value),
-      onDraftDept: e => this.setDept(e.target.value, e.target),
-      deptChoices, deptLocked: !d.floor && !d.dept, deptHint: d.floor ? 'เลือกแผนก' + (floorDepts.length ? 'ใน' + d.floor : '') : 'เลือกชั้นก่อน',
+      draftRoom: d.room || '',
+      comboOpen: !!cb, comboRows, onPopDown: e => e.preventDefault(),
+      popLeft: cbPos.left || '0', popWidth: cbPos.width || 'auto', popTop: cbPos.top || 'auto', popBottom: cbPos.bottom || 'auto', popMax: cbPos.max || '300px',
+      txtFloor: cbTxt('floor'), txtDept: cbTxt('dept'), clsFloor: cbCls('floor'), clsDept: cbCls('dept'),
+      expFloor: cb && cb.f === 'floor' ? 'true' : 'false', expDept: cb && cb.f === 'dept' ? 'true' : 'false',
+      hintFloor: 'พิมพ์หรือเลือกชั้น', hintDept: d.floor ? 'พิมพ์ค้นหาหรือเลือกแผนก' : 'เลือกชั้นก่อน', deptLocked: !d.floor && !d.dept,
+      onFocusFloor: e => this.openCombo('floor', e.target), onFocusDept: e => this.openCombo('dept', e.target),
+      onComboType: e => { const f = e.target.name; this.setState({ combo: { ...(s.combo && s.combo.f === f ? s.combo : { f, pos: this.comboPos(f) }), q: e.target.value, hi: e.target.value.trim() ? 0 : -1 } }); },
+      onComboKey: e => this.comboKey(e), onComboBlur: () => { if (!this.isPhone()) this.settleCombo(); }, onComboDone: () => this.settleCombo(),
       onMic: () => this.toggleMic(), micClass: s.listening ? 'mic on' : 'mic', micLabel: s.listening ? 'หยุดฟัง' : 'พูดชื่อห้อง', roomHint: s.listening ? 'กำลังฟัง พูดได้เลย…' : 'พิมพ์ หรือกดไมค์แล้วพูด',
       micIcon: { __html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' },
       onDraftRoom: e => this.setDraft('room', e.target.value),
       onSaveCurrent: () => this.saveCurrent(), onCloseDetail: () => this.closeDetail(),
       saveBtnBg, saveBtnLabel, saveBtnOpacity, stopProp: e => e.stopPropagation(),
-      floorOpts: s.options.floors, roomOpts: s.options.rooms,
+      roomOpts: s.options.rooms,
       // settings
       onExport: () => this.exportCsv(), onResetLocal: () => this.resetLocal(),
       imgBase: s.imgBase,
